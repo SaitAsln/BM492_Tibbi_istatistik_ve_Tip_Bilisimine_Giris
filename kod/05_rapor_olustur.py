@@ -73,50 +73,13 @@ p80 = T17[T17.olay_duyarliligi >= 0.79].sort_values("yanlis_alarm_24s").iloc[0]
 prev = OZ["prevalans_senaryolari"]
 k_gercek = f"{OZ['nobet_yuku_tum']:.4f}"
 k_orn = f"{OZ['orneklem_prevalansi']:.4f}"
-g_auc = T11b[T11b.oznitelik == AD["log_guc"]].sort_values("auc")
-ll_auc = T11b[T11b.oznitelik == AD["ll"]].sort_values("auc")
-g_kotu = g_auc[g_auc.auc < 0.7]
-ll_kotu = ll_auc[ll_auc.auc < 0.7]
+ll_auc_08 = satir(T11b, hasta="chb08", oznitelik=AD["ll"])
+g_auc = T11b[T11b.oznitelik == AD["log_guc"]]
+ll_auc = T11b[T11b.oznitelik == AD["ll"]]
 anlamli_iki = int((T5.p_MWU_holm < 0.05).sum())
 buyuk_etki = T5[T5.cliffs_delta.abs() >= 0.474]
 OB = OZ["orneklem_buyuklugu"]
 toplam_saat = VO["kayit_suresi_saat"]
-N_HASTA = len(T1)
-N_KIZ, N_ERKEK = int((T1.cinsiyet == "F").sum()), int((T1.cinsiyet == "M").sum())
-YAS = f"{s(T1.yas.min(), 1).replace(',0', '')}–{s(T1.yas.max(), 0)}"
-UZUN = T1.sort_values("sure_medyan", ascending=False).iloc[0]
-EN_UZUN_NOBET = T1.sort_values("sure_max", ascending=False).iloc[0]
-VERI_GB = 2.1
-# Derin öğrenme çıktıları (11_derin_ogrenme.py)
-DZ = json.loads((SONUC / "derin_ozet.json").read_text(encoding="utf-8"))
-DV = DZ["veri"]
-T19, T20, T21 = oku("T19_tum_modeller_lopo"), oku("T20_hasta_auc_tum_modeller"), oku("T21_hasta_auc_wilcoxon")
-DER = T19[T19.aile == "Derin öğrenme"]
-D_EN = satir(T19, model=DZ["en_iyi_derin"])
-D_REF = satir(T19, model=DZ["referans_model"])
-D2, D1, DT = (satir(T19, model=m) for m in ["2D-CNN (spektrogram görüntüsü)", "1D-CNN (ham EEG)", "CNN topluluğu (2D + 1D)"])
-FRD = DZ["friedman"]
-genis_auc = T20.pivot(index="hasta", columns="model", values="auc")
-
-
-def tukey_harfleri(tablo, gruplar):
-    """Tukey HSD sonucundan kompakt harf gösterimi (aynı harf = anlamlı fark yok)."""
-    from itertools import combinations
-    fark = {frozenset((r.group1, r.group2)) for r in tablo.itertuples() if r.reject}
-    kume = []
-    for k in range(len(gruplar), 0, -1):
-        for alt in combinations(gruplar, k):
-            if all(frozenset(c) not in fark for c in combinations(alt, 2)) and not any(set(alt) <= set(x) for x in kume):
-                kume.append(alt)
-    harf = {g: "" for g in gruplar}
-    for i, alt in enumerate(sorted(kume, key=lambda a: min(gruplar.index(g) for g in a))):
-        for g in alt:
-            harf[g] += "abcdefgh"[i]
-    return harf
-
-
-TUKEY = tukey_harfleri(T8b, ["interiktal", "preiktal", "iktal", "postiktal"])
-FAZ_AD = {"interiktal": "interiktal", "preiktal": "preiktal", "iktal": "iktal", "postiktal": "postiktal"}
 
 # ===========================================================================
 # Kaynakça (anahtar -> IEEE biçimli künye)
@@ -160,33 +123,14 @@ KAYNAKLAR = {
     "virtanen2020": "P. Virtanen, R. Gommers, T. E. Oliphant vd., “SciPy 1.0: fundamental algorithms for scientific computing in Python,” Nature Methods, c. 17, ss. 261–272, 2020.",
     "seabold2010": "S. Seabold ve J. Perktold, “Statsmodels: econometric and statistical modeling with Python,” Proc. 9th Python in Science Conf., ss. 92–96, 2010.",
     "pedregosa2011": "F. Pedregosa, G. Varoquaux, A. Gramfort vd., “Scikit-learn: machine learning in Python,” Journal of Machine Learning Research, c. 12, ss. 2825–2830, 2011.",
-    "truong2018": "N. D. Truong, A. D. Nguyen, L. Kuhlmann, M. R. Bonyadi, J. Yang, S. Ippolito, O. Kavehei, “Convolutional neural networks for seizure prediction using intracranial and scalp electroencephalogram,” Neural Networks, c. 105, ss. 104–111, 2018.",
-    "roy2019": "Y. Roy, H. Banville, I. Albuquerque, A. Gramfort, T. H. Falk, J. Faubert, “Deep learning-based electroencephalography analysis: a systematic review,” Journal of Neural Engineering, c. 16, sy. 5, 051001, 2019.",
-    "lawhern2018": "V. J. Lawhern, A. J. Solon, N. R. Waytowich, S. M. Gordon, C. P. Hung, B. J. Lance, “EEGNet: a compact convolutional neural network for EEG-based brain–computer interfaces,” Journal of Neural Engineering, c. 15, sy. 5, 056013, 2018.",
-    "selvaraju2017": "R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, D. Batra, “Grad-CAM: visual explanations from deep networks via gradient-based localization,” Proc. IEEE Int. Conf. Computer Vision (ICCV), ss. 618–626, 2017.",
-    "vaswani2017": "A. Vaswani, N. Shazeer, N. Parmar vd., “Attention is all you need,” Advances in Neural Information Processing Systems 30 (NIPS), ss. 5998–6008, 2017.",
-    "park2019": "D. S. Park, W. Chan, Y. Zhang, C.-C. Chiu, B. Zoph, E. D. Cubuk, Q. V. Le, “SpecAugment: a simple data augmentation method for automatic speech recognition,” Proc. Interspeech, ss. 2613–2617, 2019.",
-    "allen1977": "J. B. Allen, “Short term spectral analysis, synthesis, and modification by discrete Fourier transform,” IEEE Trans. Acoustics, Speech, and Signal Processing, c. 25, sy. 3, ss. 235–238, 1977.",
-    "ioffe2015": "S. Ioffe ve C. Szegedy, “Batch normalization: accelerating deep network training by reducing internal covariate shift,” Proc. 32nd Int. Conf. Machine Learning (ICML), ss. 448–456, 2015.",
-    "loshchilov2019": "I. Loshchilov ve F. Hutter, “Decoupled weight decay regularization,” Int. Conf. Learning Representations (ICLR), 2019.",
-    "smith2019": "L. N. Smith ve N. Topin, “Super-convergence: very fast training of neural networks using large learning rates,” Proc. SPIE 11006, Artificial Intelligence and Machine Learning for Multi-Domain Operations Applications, 1100612, 2019.",
-    "paszke2019": "A. Paszke, S. Gross, F. Massa vd., “PyTorch: an imperative style, high-performance deep learning library,” Advances in Neural Information Processing Systems 32 (NeurIPS), ss. 8024–8035, 2019.",
-    "bradski2000": "G. Bradski, “The OpenCV library,” Dr. Dobb's Journal of Software Tools, c. 25, sy. 11, ss. 120–125, 2000.",
-    "friedman1937": "M. Friedman, “The use of ranks to avoid the assumption of normality implicit in the analysis of variance,” Journal of the American Statistical Association, c. 32, sy. 200, ss. 675–701, 1937.",
-    "demsar2006": "J. Demšar, “Statistical comparisons of classifiers over multiple data sets,” Journal of Machine Learning Research, c. 7, ss. 1–30, 2006.",
-    "mcnemar1947": "Q. McNemar, “Note on the sampling error of the difference between correlated proportions or percentages,” Psychometrika, c. 12, sy. 2, ss. 153–157, 1947.",
-    "kemp1992": "B. Kemp, A. Värri, A. C. Rosa, K. D. Nielsen, J. Gade, “A simple format for exchange of digitized polygraphic recordings,” Electroencephalography and Clinical Neurophysiology, c. 82, sy. 5, ss. 391–393, 1992.",
-    "sutton2020": "R. T. Sutton, D. Pincock, D. C. Baumgart, D. C. Sadowski, R. N. Fedorak, K. I. Kroeker, “An overview of clinical decision support systems: benefits, risks, and strategies for success,” npj Digital Medicine, c. 3, 17, 2020.",
 }
 K = Kaynaklar(KAYNAKLAR)
 S = Sayac()
 doc = belge_olustur()
-TABLO_SIRA = ["t_hip", "t_lit", "t_faz", "t_ozn", "t_2x2", "t_derin_ayar", "t_gerekce", "t_hasta", "t_tanim", "t_mwu", "t_wil",
-              "t_anova", "t_roc", "t_tani", "t_prev", "t_lr", "t_model", "t_hasta_sonuc", "t_derin", "t_derin_wil",
-              "t_ekA", "t_ekB", "t_ekC", "t_ekD"]
-SEKIL_SIRA = ["s_akis", "s_goruntu", "s_mimari", "s_sure", "s_eeg", "s_qq", "s_esl", "s_faz", "s_kor", "s_auc", "s_roc",
-              "s_hist", "s_prev", "s_or", "s_model", "s_kar", "s_zaman", "s_odun", "s_derin_egitim", "s_derin_roc",
-              "s_hasta_auc", "s_gradcam", "s_kanal", "s_web"]
+TABLO_SIRA = ["t_hip", "t_lit", "t_faz", "t_ozn", "t_2x2", "t_gerekce", "t_hasta", "t_tanim", "t_mwu", "t_wil", "t_anova",
+              "t_roc", "t_tani", "t_prev", "t_lr", "t_model", "t_hasta_sonuc", "t_ekA", "t_ekB", "t_ekC", "t_ekD"]
+SEKIL_SIRA = ["s_akis", "s_sure", "s_eeg", "s_qq", "s_esl", "s_faz", "s_kor", "s_auc", "s_roc", "s_hist", "s_prev", "s_or",
+              "s_model", "s_kar", "s_zaman", "s_odun"]
 
 
 def R(anahtar):
@@ -316,11 +260,7 @@ kisalt = [
     ("P(D) / P(Ö)", "Duyarlılık / özgüllük"), ("RO", "Rastgele orman (Random Forest)"), ("ROC", "Alıcı işletim karakteristiği (Receiver Operating Characteristic)"),
     ("SS", "Standart sapma"), ("SVM", "Destek vektör makinesi"), ("VIF", "Varyans şişirme faktörü"), ("YA", "Yanlış alarm"),
     ("YSA (MLP)", "Yapay sinir ağı (çok katmanlı algılayıcı)"),
-    ("CNN", "Evrişimli sinir ağı (Convolutional Neural Network)"), ("EDF", "European Data Format – biyosinyal kayıt standardı"),
-    ("GPU", "Grafik işlem birimi"), ("Grad-CAM", "Gradyan ağırlıklı sınıf aktivasyon haritası"),
-    ("STFT", "Kısa zamanlı Fourier dönüşümü (Short-Time Fourier Transform)"), ("API", "Uygulama programlama arayüzü"),
 ]
-kisalt = sorted(kisalt, key=lambda x: x[0].replace("Ç", "C").replace("Ö", "O").lower())
 TAB(["Kısaltma", "Açıklama"], kisalt, [3.5, 12.5], hiza=["L", "L"], boyut=10)
 
 # ===========================================================================
@@ -356,10 +296,7 @@ for m in ["Nöbet ve nöbet-dışı dönemlerde EEG özniteliklerinin dağılım
           "Özniteliklerin nöbet fazları (interiktal, preiktal, iktal, postiktal) arasında farklılık gösterip göstermediğini uygun hipotez testleriyle sınamak,",
           "Her özniteliği bir tanı testi olarak ele alıp ROC analizi ile ayırt edicilik gücünü ve optimal kesim noktasını belirlemek,",
           "Prevalansın pozitif/negatif kestirim değerlerine etkisini Bayes teoremi ile inceleyerek klinik kullanılabilirliği tartışmak,",
-          "Tek eşik, lojistik regresyon ve makine öğrenmesi yöntemlerini daha önce görülmemiş hastalar üzerinde karşılaştırmak,",
-          "EEG'yi zaman-frekans **görüntüsüne** dönüştüren bir görüntü işleme hattı kurup bu görüntülerle eğitilen **derin öğrenme** "
-          "(evrişimli sinir ağı) modellerini klasik yöntemlerle eşleştirilmiş istatistiksel testlerle karşılaştırmak,",
-          "Model eğitimini ve karar destek çıktısını canlı izlenebilir kılan **web tabanlı bir panel** (tıp bilişimi uygulaması) geliştirmek."]:
+          "Tek eşik, lojistik regresyon ve makine öğrenmesi yöntemlerini daha önce görülmemiş hastalar üzerinde karşılaştırmak."]:
     M(m)
 
 H("1.3. Araştırma Soruları ve Hipotezler", 2)
@@ -370,21 +307,19 @@ TAB(["No", "Araştırma sorusu", "H₀ (sıfır hipotezi)", "Test"],
      ["AS2", "Aynı nöbet içinde iktal dönem, nöbet öncesi tabana göre değişir mi?", "Eşleştirilmiş farkların medyanı 0'dır", "Wilcoxon işaretli sıralar, eşleştirilmiş t"],
      ["AS3", "Öznitelikler dört nöbet fazında farklı mıdır?", "Dört fazın dağılımları/ortalamaları eşittir", "Kruskal-Wallis + Dunn; ANOVA + Tukey; Friedman"],
      ["AS4", "Tek bir öznitelik nöbeti tanı testi olarak ayırt edebilir mi?", "AUC = 0,5 (ayırt edicilik yok)", "ROC, DeLong z testi"],
-     ["AS5", "Çok değişkenli/karmaşık modeller tek eşikten daha iyi midir?", "İki yöntemin AUC'si / hata oranı eşittir", "DeLong, McNemar"],
-     ["AS6", "Spektrogram görüntüsüyle eğitilen derin öğrenme, öznitelik tabanlı yöntemlerden daha iyi genellenir mi?",
-      "Hasta bazında AUC dağılımları ve havuzlanmış AUC'ler eşittir", "DeLong, McNemar, Friedman + Wilcoxon (Holm)"]],
+     ["AS5", "Çok değişkenli/karmaşık modeller tek eşikten daha iyi midir?", "İki yöntemin AUC'si / hata oranı eşittir", "DeLong, McNemar"]],
     [1.1, 5.4, 5.0, 4.5], hiza=["C", "L", "L", "L"])
 
 H("1.4. Kapsam ve Sınırlar", 2)
-P(f"Çalışma, halka açık ve anonimleştirilmiş bir veri tabanı üzerinde yürütülen geriye dönük (retrospektif) bir tanı doğruluğu "
+P("Çalışma, halka açık ve anonimleştirilmiş bir veri tabanı üzerinde yürütülen geriye dönük (retrospektif) bir tanı doğruluğu "
   "çalışmasıdır. Kapsam; pediatrik hastalarda kafa derisi EEG ile **nöbet tespiti** (nöbetin gerçekleştiği anı yakalama) ile sınırlıdır; "
-  "nöbet öncesinden **tahmin** (prediction) bu çalışmanın kapsamı dışındadır. Hesaplama ve veri boyutu kısıtları nedeniyle {N_HASTA} hastanın "
-  f"nöbet içeren kayıtları kullanılmıştır; bu seçimin sonuçlara etkisi Bölüm 5.6'da tartışılmıştır. Geliştirilen yöntemler ve web paneli "
-  f"onaylı bir klinik cihaz değil, istatistiksel bir değerlendirme çerçevesi ve karar destek prototipidir.")
+  "nöbet öncesinden **tahmin** (prediction) bu çalışmanın kapsamı dışındadır. Hesaplama ve veri boyutu kısıtları nedeniyle 4 hastanın "
+  "nöbet içeren kayıtları kullanılmıştır; bu seçimin sonuçlara etkisi Bölüm 5.5'te tartışılmıştır. Geliştirilen yöntemler klinik bir "
+  "cihaz değil, istatistiksel bir değerlendirme çerçevesidir.")
 H("1.5. Raporun Düzeni", 2)
 P("Bölüm 2'de konuyla ilgili literatür özetlenmiş, Bölüm 3'te veri seti, ön işleme, öznitelikler ve istatistiksel yöntemler gerekçeleriyle "
   "açıklanmıştır. Bölüm 4'te bulgular tablo ve şekillerle sunulmuş, Bölüm 5'te literatürle karşılaştırılarak eleştirel biçimde tartışılmış, "
-  "Bölüm 6'da sonuçlar ve gelecek çalışmalar için öneriler verilmiştir. Kod yapısı Ek E'de, canlı eğitim panelinin kullanımı Ek G'de verilmiştir.")
+  "Bölüm 6'da sonuçlar ve gelecek çalışmalar için öneriler verilmiştir.")
 
 # ===========================================================================
 # 2. LİTERATÜR
@@ -410,15 +345,6 @@ P("Shoeb ve Guttag (2010), CHB-MIT veri tabanında her hasta için ayrı eğitil
   "mühendisliği ihtiyacını azalttığını ancak büyük ve etiketli veri gerektirdiğini vurgulamaktadır [@shoeibi2021]. Abbasi ve Goldenholz "
   "(2019) ise epilepside makine öğrenmesi uygulamalarını derledikleri çalışmada, yüksek raporlanan doğrulukların çoğunlukla küçük ve seçilmiş "
   "veri setlerinden elde edildiğine ve genellenebilirliğin sınırlı olduğuna dikkat çekmiştir [@abbasi2019].")
-P("EEG'nin **zaman-frekans görüntüsüne** dönüştürülüp görüntü sınıflandırmada başarılı olan evrişimli sinir ağlarıyla (CNN) işlenmesi "
-  "güncel yaklaşımların önemli bir kolunu oluşturur. Truong ve arkadaşları (2018), kısa zamanlı Fourier dönüşümüyle (STFT) elde edilen "
-  "spektrogramları CNN'e girdi olarak vermiş ve yöntemi CHB-MIT dahil üç veri setinde öznitelik mühendisliği olmadan uygulamıştır "
-  "[@truong2018, @allen1977]. Roy ve arkadaşlarının (2019) 156 çalışmayı kapsayan sistematik derlemesi, EEG'de derin öğrenme "
-  "çalışmalarının yaklaşık %40'ının CNN kullandığını, ancak sonuçların çoğunlukla hasta-içi bölmelerle raporlandığını ve "
-  "tekrarlanabilirliğin sınırlı olduğunu göstermiştir [@roy2019]. EEGNet gibi az parametreli, kanal ve zaman eksenlerini ayrı işleyen "
-  "mimariler küçük veri setlerinde aşırı öğrenmeyi azaltmak için önerilmiştir [@lawhern2018]. Modellerin klinik kabulü için "
-  "açıklanabilirlik de önem kazanmıştır: Grad-CAM, CNN'in kararında etkili olan görüntü bölgelerini ısı haritası olarak gösterir "
-  "[@selvaraju2017]; dikkat (attention) mekanizmaları ise girdinin hangi kısmına ne kadar ağırlık verildiğini doğrudan ölçer [@vaswani2017].")
 H("2.4. Veri Setleri", 2)
 P("Literatürde en sık kullanılan veri setlerinden Bonn veri seti, her biri 23,6 sn süren tek kanallı 5 × 100 segmentten oluşur ve "
   "seçilmiş, artefakttan arındırılmış kısa kayıtlar içerdiği için yüksek doğruluklar raporlanmasına elverişlidir [@andrzejak2001]. "
@@ -442,12 +368,11 @@ TAB(["Çalışma", "Veri", "Yöntem", "Doğrulama", "Başlıca sonuç"],
      ["Esteller vd., 2001 [@esteller2001]", "İntrakraniyal, 10 hasta, 1.215 sa", "Çizgi uzunluğu + eşik", "Hasta bazında", "4,1 sn gecikme; 0,051 YP/saat"],
      ["Shoeb ve Guttag, 2010 [@shoeb2010]", "CHB-MIT, 24 vaka", "Hastaya özgü SVM", "Hasta-içi, kayıt dışarıda", "Nöbetlerin %96'sı; 3 sn; 2 YP/24 sa"],
      ["Acharya vd., 2018 [@acharya2018]", "Bonn (kısa segment)", "13 katmanlı CNN", "10 katlı çapraz doğrulama", "Doğruluk %88,7; Se %95; Sp %90"],
-     ["Truong vd., 2018 [@truong2018]", "CHB-MIT, Freiburg, Kaggle", "STFT spektrogramı + CNN", "Hasta bazında, kayıt dışarıda", "Öznitelik mühendisliği gerektirmeyen görüntü tabanlı yaklaşım"],
      ["Baumgartner ve Koren, 2018 [@baumgartner2018]", "Ticari sistemler (derleme)", "Çeşitli", "Klinik çalışmalar", "Se %75–90; 0,1–5 YP/saat"],
      ["Ali vd., 2024 [@ali2024]", "CHB-MIT, sürekli kayıt", "92 öznitelik + RO", "Hasta-dışarıda-bırak", "Olay duyarlılığı %75,3"],
-     ["Bu çalışma", f"CHB-MIT, {N_HASTA} hasta, {NS['n']} nöbet", "12 öznitelik + tanı testi; LR/RO/SVM/YSA; spektrogram 2D-CNN, 1D-CNN",
-      "Hasta-dışarıda-bırak (LOPO)", f"{D_EN.model}: AUC {s(D_EN.AUC, 3)}; nöbet duyarlılığı {yz(D_EN.olay_duyarliligi, 0)}"]],
-    [3.6, 3.0, 3.3, 2.8, 3.3], hiza=["L"] * 5, boyut=9, kalin_satirlar=(7,))
+     ["Bu çalışma", "CHB-MIT, 4 hasta, 24 nöbet", "12 öznitelik; tanı testi + ROC; LR/RO/SVM/YSA",
+      "Hasta-dışarıda-bırak", f"AUC {s(EN.AUC_havuz, 3)}; nöbet duyarlılığı {yz(EN.olay_duyarliligi, 0)}"]],
+    [3.6, 3.0, 3.3, 2.8, 3.3], hiza=["L"] * 5, boyut=9, kalin_satirlar=(6,))
 H("2.7. Araştırma Boşluğu ve Bu Çalışmanın Katkısı", 2)
 P("Literatürdeki çalışmaların önemli bir kısmı yalnızca doğruluk (accuracy) gibi tek bir ölçüt raporlamakta; güven aralıkları, "
   "prevalansa bağlı kestirim değerleri, benzerlik oranları gibi tıbbi istatistiğin temel ölçütlerine ve epokların bağımsız olmamasından "
@@ -455,10 +380,7 @@ P("Literatürdeki çalışmaların önemli bir kısmı yalnızca doğruluk (accu
 for m in ["Otomatik nöbet tespitini, ders kapsamında işlenen **tanı testi çerçevesinde** (2×2 tablo, P(D), P(Ö), PKD, NKD, PBO, NBO, ROC) ele almak,",
           "Hipotez testlerini hem epok düzeyinde hem de **nöbet düzeyinde (bağımsız birimler)** yaparak istatistiksel ve klinik anlamlılığı ayırmak,",
           "Bayes teoremiyle **gerçek nöbet prevalansında** kestirim değerlerini hesaplayarak klinik yorumu somutlaştırmak,",
-          "Alternatif yöntemleri veri sızıntısı olmayan **hasta-dışarıda-bırak** doğrulamasıyla ve DeLong/McNemar testleriyle karşılaştırmak,",
-          "Spektrogram görüntüsü tabanlı derin öğrenme modellerini aynı epoklar üzerinde klasik yöntemlerle **eşleştirilmiş** biçimde ve "
-          "hasta bazında **Friedman** testiyle karşılaştırmak; kararları Grad-CAM ve kanal dikkati ile açıklamak,",
-          "Eğitimi ve tanı testi ölçütlerini canlı gösteren **web tabanlı karar destek paneli** ile tıp bilişimi boyutunu somutlaştırmak."]:
+          "Alternatif yöntemleri veri sızıntısı olmayan **hasta-dışarıda-bırak** doğrulamasıyla ve DeLong/McNemar testleriyle karşılaştırmak."]:
     M(m)
 
 # ===========================================================================
@@ -474,13 +396,11 @@ P("Çalışma, geriye dönük bir **tanı doğruluğu** çalışmasıdır. **Ref
   "epoklarından hesaplanan nicel öznitelikler ve bunlara dayalı karar kurallarıdır. **Analiz birimi:** epok (n = "
   f"{tam(N_EP)}); bağımsızlık varsayımı gerektiren çıkarımsal testlerde ek olarak **nöbet** (n = {NS['n']}) birim olarak kullanılmıştır.")
 H("3.2. Veri Seti ve Örneklem", 2)
-P(f"Veriler PhysioNet üzerinden açık erişimle (ODC-By lisansı) yayımlanan CHB-MIT Kafa Derisi EEG Veri Tabanı'ndan alınmıştır "
+P("Veriler PhysioNet üzerinden açık erişimle (ODC-By lisansı) yayımlanan CHB-MIT Kafa Derisi EEG Veri Tabanı'ndan alınmıştır "
   "[@goldberger2000, @shoeb2009]. Kayıtlar 256 Hz örnekleme frekansı ve 16 bit çözünürlükle, uluslararası 10–20 sistemine göre "
-  "bipolar montajda alınmış ve tıp bilişiminde biyosinyal değişimi için yaygın kullanılan **EDF (European Data Format)** standardında "
-  "saklanmıştır [@kemp1992]. Veri tabanındaki 23 hastadan, (i) en az 3 nöbeti olan, (ii) 18 standart bipolar kanalın tamamı bulunan ve "
-  f"kayıtları 1 saatlik standart dosyalardan oluşan, (iii) yaş-cinsiyet çeşitliliği sağlayan {N_HASTA} hasta **amaçlı (yargısal) örnekleme** "
-  f"ile seçilmiş; bu hastaların nöbet içeren tüm kayıtları ({VO['dosyalar']} dosya, {s(toplam_saat, 1)} saat, yaklaşık {s(VERI_GB, 1)} GB) "
-  f"analize alınmıştır. Seçilen hastaların özellikleri Bölüm 4.1'de verilmiştir ({R('t_hasta')}).")
+  "bipolar montajda alınmıştır. Veri tabanındaki 23 hastadan, (i) en az 5 nöbeti olan, (ii) kayıtları 1 saatlik standart dosyalardan "
+  "oluşan ve (iii) yaş-cinsiyet çeşitliliği sağlayan 4 hasta **amaçlı (yargısal) örnekleme** ile seçilmiş; bu hastaların nöbet içeren "
+  f"tüm kayıtları (24 dosya, {s(toplam_saat, 1)} saat, yaklaşık 950 MB) analize alınmıştır. Seçilen hastaların özellikleri Bölüm 4.1'de verilmiştir ({R('t_hasta')}).")
 P("**Etik:** Veriler anonimleştirilmiş olup kişisel tanımlayıcı bilgi içermemektedir; PhysioNet kullanım koşulları çerçevesinde "
   "kullanılmıştır. Dolayısıyla KVKK ve GDPR kapsamında kişisel veri işleme söz konusu değildir ve etik kurul onayı gerektirmemektedir.")
 H("3.3. Ön İşleme", 2)
@@ -539,8 +459,8 @@ P("Normallik, Shapiro-Wilk testi (n > 5000 olduğunda test aşırı güçlü hal
 H("3.6.3. Hipotez testleri", 3)
 M("**İki bağımsız grup (AS1):** Mann-Whitney U testi; etki büyüklüğü olarak Cliff δ = 2·AUC − 1 ve AUC = U/(n₁n₂) kullanılmıştır [@cliff1993]. "
   "Destekleyici olarak Welch t testi, Cohen d ve varyans homojenliği için Levene testi raporlanmıştır.")
-M(f"**Eşleştirilmiş gruplar (AS2):** Epoklar zaman içinde birbirine bağımlı olduğundan (otokorelasyon), her nöbet için iktal ve preiktal "
-  "epokların ortalaması alınmış; n = {NS['n']} bağımsız nöbet üzerinde Wilcoxon işaretli sıralar testi, eşleştirilmiş t testi ve işaret testi "
+M("**Eşleştirilmiş gruplar (AS2):** Epoklar zaman içinde birbirine bağımlı olduğundan (otokorelasyon), her nöbet için iktal ve preiktal "
+  "epokların ortalaması alınmış; n = 24 bağımsız nöbet üzerinde Wilcoxon işaretli sıralar testi, eşleştirilmiş t testi ve işaret testi "
   "uygulanmıştır. Etki büyüklüğü Cohen dz ile verilmiştir.")
 M("**Dörtten fazla grup (AS3):** Kruskal-Wallis H testi (etki büyüklüğü ε² = H/(n−1)) ve Dunn çoklu karşılaştırma testi (Bonferroni) "
   "[@dunn1964]; parametrik karşılık olarak log₁₀(LL) üzerinde tek yönlü ANOVA, Levene, varyanslar eşit değilse Welch ANOVA ve Tukey HSD; "
@@ -578,68 +498,11 @@ P("Beş yöntem karşılaştırılmıştır: (1) tek öznitelikli eşik (log gü
   "(3) rastgele orman (300 ağaç), (4) RBF çekirdekli destek vektör makinesi ve (5) iki gizli katmanlı (32–16) yapay sinir ağı. Her yöntem "
   "ham öznitelikler ve **hasta-içi normalize** öznitelikler (her hastanın tüm epoklarının medyanı ve ÇAA'sı ile ölçekleme, ±5 ÇAA'da kırpma; "
   "etiket kullanılmaz) ile ayrı ayrı denenmiştir.")
-P(f"Doğrulama için **hasta-dışarıda-bırak (LOPO)** şeması kullanılmıştır: her adımda bir hasta test için ayrılmış, model diğer {N_HASTA - 1} hasta ile "
+P("Doğrulama için **hasta-dışarıda-bırak (LOPO)** şeması kullanılmıştır: her adımda bir hasta test için ayrılmış, model diğer 3 hasta ile "
   "eğitilmiştir. Karar eşiği yalnızca eğitim hastaları üzerinde yapılan **iç LOPO** döngüsünün tahminlerinde Youden J ile seçilmiş; "
   "böylece test hastasının bilgisi hiçbir aşamada modele sızmamıştır. Modeller DeLong testi (AUC) ve McNemar testi (hata oranları) ile "
   f"karşılaştırılmıştır. **Olay düzeyinde** ardışık {SO['k_ardisik']} pozitif epok (8 sn) bir alarm olarak kabul edilmiş; bir nöbetle "
   "örtüşen alarm “tespit”, örtüşmeyen alarm “yanlış alarm” sayılmış; tespit gecikmesi ve 24 saatteki yanlış alarm sayısı hesaplanmıştır.")
-
-H("3.6.7. Görüntü işleme ve derin öğrenme (AS6)", 3)
-P(f"**Görüntü işleme hattı.** Öznitelik çıkarımında kullanılan epokların aynısı (n = {tam(DV['n_epok'])}) her kanal için bir zaman-frekans "
-  f"görüntüsüne dönüştürülmüştür ({R('s_goruntu')}): (i) 0,5–40 Hz filtreli sinyale 1 sn'lik Hann penceresi ve 0,25 sn adımla STFT "
-  f"uygulanmış [@allen1977], 1–40 Hz aralığındaki güç 40 × 13 piksellik bir görüntü olarak alınmıştır; (ii) dinamik aralığı sıkıştırmak "
-  f"için logaritmik yoğunluk dönüşümü (10·log₁₀, dB) yapılmıştır; (iii) **hasta-içi kontrast normalizasyonu** ile her hasta, kanal ve "
-  f"frekans satırı o hastanın tüm epoklarının medyanı ve ÇAA'sı ile ölçeklenmiş ve ±5'te kırpılmıştır (etiket kullanılmadığı için veri "
-  f"sızıntısı yoktur); (iv) 18 kanal, 18 × 40 × 13 boyutlu çok kanallı bir görüntü tensöründe birleştirilmiştir. Eğitim sırasında "
-  f"görüntülere **veri artırma** uygulanmıştır: rastgele frekans ve zaman maskeleri (SpecAugment) [@park2019], zaman kaydırma, %10 "
-  f"olasılıkla kanal düşürme (elektrot temas kaybı benzetimi) ve Gauss gürültüsü. Görüntü işleme adımlarında OpenCV ve SciPy "
-  f"kullanılmıştır [@bradski2000, @virtanen2020]. Karşılaştırma için ham sinyal de 128 Hz'e örnek azaltılarak (18 × 512) ikinci bir "
-  f"modele verilmiştir.")
-SEK("sekil_goruntu_isleme.png", "Görüntü işleme hattı: interiktal (üst) ve iktal (alt) epok için (a) ham sinyal, (b) STFT log-güç spektrogramı, "
-    "(c) hasta-içi robust normalizasyon sonrası görüntü, (d) eğitimde uygulanan veri artırma (SpecAugment maskeleri)", "s_goruntu")
-P(f"**Mimari.** Her iki modelde de her EEG kanalı **aynı (paylaşımlı)** evrişimli kodlayıcıdan geçirilmiştir ({R('s_mimari')}). Bu tasarım, "
-  f"nöbet odağının hastadan hastaya farklı kanallarda olmasına karşı modeli dayanıklı kılmak için seçilmiştir. Kodlayıcı dört evrişim "
-  f"bloğundan (evrişim + toplu normalizasyon [@ioffe2015] + ReLU + havuzlama) oluşur ve her kanal için 64 boyutlu bir belirteç üretir. "
-  f"Kanal belirteçleri, kanalların konumunu kodlayan öğrenilebilir gömmelerle toplanıp 4 başlıklı bir **Transformer öz-dikkat** "
-  f"katmanından geçirilir [@vaswani2017]; böylece nöbetin kanallar arası yayılımı modellenir. Ardından **dikkat havuzlama** ile her kanala "
-  f"bir ağırlık (α) verilerek tek bir temsil elde edilir ve tam bağlantılı katmanla nöbet olasılığı hesaplanır. α ağırlıkları, modelin "
-  f"hangi kanala dayandığını doğrudan gösterdiği için açıklanabilirlik sağlar; ayrıca son evrişim katmanında Grad-CAM ile görüntü "
-  f"üzerinde ısı haritaları üretilmiştir [@selvaraju2017]. Spektrogram modeli {tam(DZ['parametre']['spektro2d'])}, ham sinyal modeli "
-  f"{tam(DZ['parametre']['ham1d'])} parametre içerir; bu küçük boyut, sınırlı veri ile aşırı öğrenmeyi azaltmak için bilinçli olarak seçilmiştir [@lawhern2018].")
-SEK("sekil_derin_mimari.png", "Derin öğrenme mimarisi: kanal-paylaşımlı CNN, kanallar arası Transformer öz-dikkati ve dikkat havuzlama", "s_mimari")
-P(f"**Eğitim ve doğrulama.** Modeller PyTorch ile [@paszke2019] {DZ['cihaz']} ekran kartında, karma hassasiyetle (FP16) eğitilmiştir. "
-  f"Sınıf dengesizliği nedeniyle her eğitim turunda tüm iktal epoklar ve 5 katı kadar rastgele nöbet-dışı epok kullanılmıştır (dengeli alt "
-  f"örnekleme). Doğrulama yine **hasta-dışarıda-bırak** ile yapılmıştır; her katmanda test hastasından sonraki hasta **doğrulama hastası**, "
-  f"kalan {N_HASTA - 2} hasta eğitim hastası olarak ayrılmıştır. Erken durdurma (en yüksek doğrulama AUC'si) ve karar eşiği (Youden J) "
-  f"yalnızca doğrulama hastasından belirlenmiş, test hastası hiçbir seçimde kullanılmamıştır. İki modelin olasılıklarının ortalaması "
-  f"üçüncü bir model (**topluluk**) olarak değerlendirilmiştir. Eğitim ayarları aşağıda özetlenmiştir ({R('t_derin_ayar')}).")
-TB("Derin öğrenme modellerinin eğitim ayarları", "t_derin_ayar")
-TAB(["Ayar", "Değer", "Gerekçe"],
-    [["Girdi", "Spektrogram 18 × 40 × 13 / ham EEG 18 × 512", "Aynı epoklar → klasik yöntemlerle eşleştirilmiş karşılaştırma"],
-     ["Kayıp fonksiyonu", "İkili çapraz entropi", "Olasılık çıktısı; ROC ve Youden ile uyumlu"],
-     ["Optimizasyon", "AdamW (ağırlık azalması 10⁻³) [@loshchilov2019]", "Düzenlileştirme ile birlikte kararlı öğrenme"],
-     ["Öğrenme oranı", "OneCycle, en fazla 2·10⁻³ [@smith2019]", "Az epokta hızlı yakınsama"],
-     ["Epok / yığın", f"{DZ['epok']} epok · 256 örnek", "Erken durdurma ile en iyi epok seçilir"],
-     ["Sınıf dengesizliği", "Her turda iktal : nöbet-dışı = 1 : 5", "Azınlık sınıfı (%2,4) öğrenilebilir hale gelir"],
-     ["Veri artırma", "SpecAugment, zaman kaydırma, kanal düşürme, gürültü", "Hastalar arası genellemeyi artırır"],
-     ["Doğrulama", f"LOPO: 1 test + 1 doğrulama + {N_HASTA - 2} eğitim hastası", "Veri sızıntısı yok; gerçek kullanım senaryosu"],
-     ["Donanım", f"{DZ['cihaz']} · FP16", f"Katman başına ≈ {s(DZ['kat_basina_sure_sn']['spektro2d'], 0)} sn (2D-CNN)"]],
-    [3.3, 6.2, 6.5], hiza=["L", "L", "L"], boyut=9)
-P(f"**İstatistiksel karşılaştırma.** Derin modeller, klasik yöntemlerle **aynı epoklar** üzerinde değerlendirildiğinden karşılaştırmalar "
-  f"eşleştirilmiş testlerle yapılmıştır: havuzlanmış AUC farkı DeLong testiyle [@delong1988], Youden eşiğindeki kararların uyumsuzluğu "
-  f"McNemar testiyle [@mcnemar1947] sınanmıştır. Epokların hastalar içinde kümelenmesi nedeniyle asıl karşılaştırma **hasta bazında** "
-  f"yapılmıştır: {N_HASTA} hastanın (blok) her birinde her yöntemin AUC'si hesaplanmış, yöntemler arası fark **Friedman testi** ve "
-  f"Kendall W ile, ikili karşılaştırmalar Holm düzeltmeli **Wilcoxon işaretli sıralar** testiyle sınanmıştır [@friedman1937, @demsar2006].")
-
-H("3.6.8. Web tabanlı canlı eğitim ve karar destek paneli", 3)
-P("Tıp bilişiminin temel amaçlarından biri, analiz sonuçlarının klinisyenin kullanabileceği bir **klinik karar destek sistemi (KDSS)** "
-  "biçiminde sunulmasıdır [@sutton2020]. Bu amaçla yerel bilgisayarda çalışan bir web paneli geliştirilmiştir. Sunucu tarafında Python "
-  "FastAPI ile bir REST API ve WebSocket bağlantısı, istemci tarafında HTML/JavaScript ile etkileşimli grafikler kullanılmıştır. Panelde "
-  "kullanıcı modeli ve test hastasını seçer; model ekran kartında eğitilirken her adımda kayıp, her epokta doğrulama/test AUC'si, ROC eğrisi, "
-  "ders gösterimindeki 2×2 tablo (a, b, c, d) ve Wilson güven aralıklı duyarlılık, özgüllük, PKD, NKD ve benzerlik oranları **canlı** "
-  "güncellenir. Eğitim bitince test hastasının zaman çizelgesi (nöbet olasılığı, uzman işaretli nöbetler, alarmlar), olay düzeyi sonuçlar, "
-  "Grad-CAM görüntüleri ve kanal dikkati gösterilir. Ayrıca görüntü işleme hattının her adımı ve tüm LOPO sonuçları ayrı sekmelerde "
-  "incelenebilir. Veri ve modeller yerel makineden çıkmadığı için hasta verisinin gizliliği korunur.")
 H("3.7. Yöntem Seçiminin Gerekçesi", 2)
 P(f"Kullanılan her yöntemin bu projeye uygunluğu ve olası alternatifleri aşağıda özetlenmiştir ({R('t_gerekce')}).")
 TB("Yöntemlerin seçilme gerekçeleri ve değerlendirilen alternatifler", "t_gerekce")
@@ -654,13 +517,7 @@ TAB(["Yöntem", "Seçilme gerekçesi", "Alternatif / neden tercih edilmedi"],
       "Yalnızca örneklem PKD'si: klinik başarıyı abartır"],
      ["Lojistik regresyon + VIF", "Yorumlanabilir OR değerleri; olasılık çıktısı", "Tüm değişkenleri koymak: çoklu doğrusallık, kararsız katsayılar"],
      ["Hasta-dışarıda-bırak doğrulama", "Gerçek kullanım senaryosu: daha önce görülmemiş hasta",
-      "Rastgele epok bölme: aynı hastanın komşu epokları hem eğitim hem testte → veri sızıntısı"],
-     ["Spektrogram görüntüsü + CNN", "Öznitelikleri elle tanımlamadan zaman-frekans örüntülerini öğrenir; görüntü işleme yöntemleri uygulanabilir",
-      "Yalnızca elle tasarlanmış öznitelikler: kanal ortalaması fokal ve hastaya özgü örüntüleri kaçırır"],
-     ["Kanal-paylaşımlı kodlayıcı + dikkat", "Az parametre, nöbet odağının yerinden bağımsızlık, kanal düzeyinde açıklanabilirlik",
-      "18 kanalı tek görüntü gibi işleyen standart CNN: çok parametre, kanal konumuna aşırı bağımlılık"],
-     ["Friedman + Wilcoxon (hasta bazında)", "Epoklar hastalar içinde kümelenir; bağımsız birim hastadır",
-      "Yalnızca havuzlanmış epok AUC'si: büyük hastaların etkisi baskın, p değerleri iyimser"]],
+      "Rastgele epok bölme: aynı hastanın komşu epokları hem eğitim hem testte → veri sızıntısı"]],
     [4.0, 6.0, 6.0], hiza=["L", "L", "L"], boyut=9)
 
 # ===========================================================================
@@ -669,7 +526,7 @@ TAB(["Yöntem", "Seçilme gerekçesi", "Alternatif / neden tercih edilmedi"],
 H("4. BULGULAR", yeni=True)
 H("4.1. Tanımlayıcı Bulgular", 2)
 r_h = T1.set_index("hasta")
-P(f"Çalışmaya alınan {N_HASTA} hastanın ({N_KIZ} kız, {N_ERKEK} erkek; yaş aralığı {YAS}) veri tabanındaki toplam kayıt süresi {s(OZ['toplam_kayit_saat_tum'], 1)} saat, "
+P(f"Çalışmaya alınan 4 hastanın (3 kız, 1 erkek; yaş aralığı 3,5–14) veri tabanındaki toplam kayıt süresi {s(OZ['toplam_kayit_saat_tum'], 1)} saat, "
   f"toplam nöbet sayısı {OZ['toplam_nobet_tum']}'dir. Buna göre nöbet insidans hızı saatte {s(OZ['nobet_hizi_saat_tum'][0], 3)} "
   f"(%95 GA {ga(OZ['nobet_hizi_saat_tum'][1], OZ['nobet_hizi_saat_tum'][2], 3)}), yani günde yaklaşık {s(24 * OZ['nobet_hizi_saat_tum'][0], 1)} nöbettir. "
   f"Toplam nöbet süresinin kayıt süresine oranı olan nöbet yükü (prevalans) {yz(OZ['nobet_yuku_tum'], 2)}'dir ({R('t_hasta')}).")
@@ -683,9 +540,8 @@ TAB(["Hasta", "Cinsiyet / yaş", "Kayıt (saat)", "Nöbet (n)", "Nöbet hızı /
 P(f"Nöbet süreleri ortalama {s(NS['ort'], 1)} ± {s(NS['ss'], 1)} sn, medyan {s(NS['medyan'], 1)} sn (ÇAA {s(NS['q1'], 1)}–{s(NS['q3'], 1)}), "
   f"en kısa {NS['min']} sn ve en uzun {NS['max']} sn'dir. Değişim katsayısının {s(NS['dk_katsayisi'], 2)} ve çarpıklığın {s(NS['carpiklik'], 2)} "
   f"olması dağılımın sağa çarpık ve heterojen olduğunu göstermektedir. Nöbet süreleri hastalar arasında anlamlı farklılık göstermiştir "
-  f"(Kruskal-Wallis H = {s(OZ['nobet_suresi_hasta_kw']['H'], 2)}, {p(OZ['nobet_suresi_hasta_kw']['p'])}); medyan nöbet süresi en uzun hasta "
-  f"{UZUN.hasta} ({s(UZUN.yas, 1).replace(',0', '')} yaş, medyan {s(UZUN.sure_medyan, 0)} sn), tek başına en uzun nöbet ise {EN_UZUN_NOBET.hasta} "
-  f"hastasındadır ({int(EN_UZUN_NOBET.sure_max)} sn) ({R('s_sure')}).")
+  f"(Kruskal-Wallis H = {s(OZ['nobet_suresi_hasta_kw']['H'], 2)}, {p(OZ['nobet_suresi_hasta_kw']['p'])}); en uzun nöbetler en küçük yaştaki "
+  f"hastada (chb08, 3,5 yaş) görülmüştür ({R('s_sure')}).")
 SEK("sekil_nobet_sureleri.png", "Hastalara göre nöbet sürelerinin dağılımı (her nokta bir nöbet; siyah çizgi medyan)", "s_sure", gen=12.5)
 P(f"Analize giren {tam(N_EP)} epokun {tam(N_IK)}'i iktal olup örneklemdeki iktal prevalansı {yz(OZ['orneklem_prevalansi'], 2)}'dir. "
   f"İktal epok oranı hastalar arasında farklıdır (χ²({OZ['ki_kare_hasta_iktal']['sd']}) = {s(OZ['ki_kare_hasta_iktal']['ki2'], 1)}, "
@@ -714,10 +570,9 @@ SEK("sekil_qq.png", "Çizgi uzunluğunun iktal ve nöbet-dışı epoklardaki nor
 H("4.3. İktal ve Nöbet-Dışı Epokların Karşılaştırılması (AS1)", 2)
 P(f"Mann-Whitney U testi sonuçları aşağıda verilmiştir ({R('t_mwu')}). Holm düzeltmesinden sonra 12 öznitelikten {anlamli_iki}'i iki grup arasında "
   f"anlamlı farklılık göstermiştir. Ancak çok büyük örneklem (n = {tam(N_EP)}) nedeniyle küçük farklar bile anlamlı çıkmaktadır; bu nedenle "
-  f"etki büyüklükleri belirleyicidir. Büyük etki (|δ| ≥ 0,474) yalnızca "
-  + " ve ".join(f"**{r.oznitelik}** (δ = {s(r.cliffs_delta, 2)})" for r in buyuk_etki.itertuples())
-  + f" için gözlenmiş; diğer özniteliklerde etki küçük ya da ihmal edilebilir düzeyde kalmıştır. Bu bulgu, **istatistiksel anlamlılık ile "
-  f"klinik/pratik anlamlılığın aynı şey olmadığını** açıkça göstermektedir.")
+  f"etki büyüklükleri belirleyicidir. Büyük etki (|δ| ≥ 0,474) yalnızca **log güç** (δ = {s(satir(T5, kod='log_guc').cliffs_delta, 2)}) ve "
+  f"**çizgi uzunluğu** (δ = {s(satir(T5, kod='ll').cliffs_delta, 2)}) için gözlenmiş; diğer özniteliklerde etki küçük ya da ihmal edilebilir "
+  f"düzeyde kalmıştır. Bu bulgu, **istatistiksel anlamlılık ile klinik/pratik anlamlılığın aynı şey olmadığını** açıkça göstermektedir.")
 TB("İktal ve nöbet-dışı epokların Mann-Whitney U testi ile karşılaştırılması", "t_mwu")
 TAB(["Öznitelik", "Medyan (iktal)", "Medyan (nöbet-dışı)", "p (Holm)", "Cliff δ", "AUC (=U/n₁n₂)", "Cohen d"],
     [[r.oznitelik, s(r.medyan_iktal, 3), s(r.medyan_nonik, 3), p(r.p_MWU_holm).replace("p ", "").replace("= ", ""),
@@ -732,11 +587,9 @@ P(f"Epokların bağımsız olmaması sorununu ortadan kaldırmak için her nöbe
   f"Log güç de nöbetlerin {w_g.artan_nobet}/{w_g.n}'inde arttı ({p(w_g.p_wilcoxon_holm)}; dz = {s(w_g.cohens_dz, 2)}); güç farklarının normal "
   f"dağıldığı (Shapiro-Wilk p = {s(w_g.shapiro_fark_p, 3)}) göz önüne alındığında eşleştirilmiş t testi de aynı sonucu vermiştir "
   f"(t({int(w_g.n) - 1}) = {s(w_g.paired_t, 2)}, {p(w_g.p_paired_t)}). Basıklık ise nöbetlerin {int(w_k.n - w_k.artan_nobet)}/{w_k.n}'inde azalmıştır "
-  f"({p(w_k.p_wilcoxon_holm)}, Holm). Epok düzeyinde anlamlı bulunan göreli bant güçlerinin "
-  + ("**hiçbiri**" if not (T6[T6.kod.str.startswith("rel_")].p_wilcoxon_holm < 0.05).any() else "çoğu")
-  + " nöbet düzeyinde Holm düzeltmesi sonrası anlamlı değildir. Yani bu özniteliklerdeki epok düzeyi anlamlılık büyük ölçüde örneklem "
-  "büyüklüğünden kaynaklanmaktadır.")
-TB(f"Nöbet düzeyinde preiktal ve iktal ortalamaların karşılaştırılması (n = {NS['n']} nöbet)", "t_wil")
+  f"({p(w_k.p_wilcoxon_holm)}, Holm). Epok düzeyinde anlamlı bulunan göreli bant güçlerinin **hiçbiri** nöbet düzeyinde Holm düzeltmesi sonrası "
+  f"anlamlı değildir. Yani bu özniteliklerdeki epok düzeyi anlamlılık büyük ölçüde örneklem büyüklüğünden kaynaklanmaktadır.")
+TB("Nöbet düzeyinde preiktal ve iktal ortalamaların karşılaştırılması (n = 24 nöbet)", "t_wil")
 TAB(["Öznitelik", "Ort. preiktal", "Ort. iktal", "Artan nöbet", "Wilcoxon p (Holm)", "Eşl. t p", "Cohen dz"],
     [[r.oznitelik, s(r.ort_preiktal, 3), s(r.ort_iktal, 3), f"{r.artan_nobet}/{r.n}",
       p(r.p_wilcoxon_holm).replace("p ", "").replace("= ", ""), p(r.p_paired_t).replace("p ", "").replace("= ", ""),
@@ -745,30 +598,24 @@ TAB(["Öznitelik", "Ort. preiktal", "Ort. iktal", "Artan nöbet", "Wilcoxon p (H
 SEK("sekil_eslesmis.png", "Her nöbette preiktal ve iktal ortalama çizgi uzunluğu (gri çizgiler aynı nöbeti birleştirir)", "s_esl", gen=9.5)
 
 H("4.5. Nöbet Fazları Arasındaki Farklar (AS3)", 2)
-ll_dunn = T8[T8.oznitelik == AD["ll"]]
-ll_ns = [f"{r.grup1}–{r.grup2}" for r in ll_dunn.itertuples() if r.p_duzeltilmis >= 0.05]
-tk_ns = [f"{r.group1}–{r.group2}" for r in T8b.itertuples() if not r.reject]
-med = T7.set_index("kod")
-FAZ_SIRA4 = ["interiktal", "preiktal", "iktal", "postiktal"]
-dlt_max = max(FAZ_SIRA4, key=lambda f: med.loc["rel_delta", f"medyan_{f}"])
-ent_min = min(FAZ_SIRA4, key=lambda f: med.loc["spek_entropi", f"medyan_{f}"])
 P(f"Kruskal-Wallis testine göre tüm öznitelikler dört faz arasında anlamlı farklılık göstermiştir (tümü {p(T7.p_holm.max())}, Holm); "
-  f"etki büyüklükleri ε² = {s(T7.epsilon2.min(), 3)}–{s(T7.epsilon2.max(), 3)} aralığındadır (en büyük {T7.sort_values('epsilon2').iloc[-1].oznitelik}). "
-  f"Dunn testine göre çizgi uzunluğunda " + (", ".join(ll_ns) + " fazları arasında fark yoktur; " if ll_ns else "tüm faz çiftleri farklıdır; ")
-  + f"iktal faz diğer tüm fazlardan anlamlı biçimde ayrışmaktadır. Göreli δ gücünün medyanı en yüksek {dlt_max} fazda "
-  f"({s(med.loc['rel_delta', f'medyan_{dlt_max}'], 3)}), spektral entropi en düşük {ent_min} fazdadır "
-  f"({s(med.loc['spek_entropi', f'medyan_{ent_min}'], 3)})" + ("; bu, literatürde tanımlanan **postiktal yavaşlama** ile uyumludur"
-  if dlt_max == "postiktal" else "; postiktal yavaşlama bu örneklemde kanal ortalamasında belirgin değildir") + f" ({R('s_faz')}).")
+  f"etki büyüklükleri ε² = {s(T7.epsilon2.min(), 3)}–{s(T7.epsilon2.max(), 3)} aralığındadır (en büyük log güç). Dunn testine göre çizgi uzunluğunda "
+  f"preiktal ile postiktal fazlar arasında fark yoktur (düzeltilmiş p = {s(satir(T8, oznitelik=AD['ll'], grup1='preiktal', grup2='postiktal').p_duzeltilmis, 2)}); "
+  f"diğer tüm faz çiftleri farklıdır. Postiktal dönemde göreli δ gücünün en yüksek (medyan {s(satir(T7, kod='rel_delta').medyan_postiktal, 3)}) ve "
+  f"spektral entropinin en düşük (medyan {s(satir(T7, kod='spek_entropi').medyan_postiktal, 3)}) olması, literatürde tanımlanan **postiktal yavaşlama** "
+  f"ile uyumludur ({R('s_faz')}).")
 P(f"Parametrik karşılık olarak log₁₀(LL) üzerinde yapılan tek yönlü ANOVA da anlamlıdır: F({AN['sd1']}, {tam(AN['sd2'])}) = {s(AN['F'], 1)}, "
   f"{p(AN['p'])}, η² = {s(AN['eta2'], 3)}. Levene testine göre varyanslar homojen olmadığından (W = {s(AN['levene_W'], 2)}, {p(AN['levene_p'])}) "
-  f"Welch ANOVA uygulanmış ve sonuç değişmemiştir (F = {s(AN['welch_F'], 1)}, {p(AN['welch_p'])}). Tukey HSD testinde "
-  + (", ".join(tk_ns) + " farkları anlamsızdır; yani ortalama düzeyde yalnızca iktal faz ayrışmaktadır. " if tk_ns else "tüm farklar anlamlıdır. ")
-  + f"Bağımsız nöbetler üzerinde yapılan Friedman testi de fazlar arası farkı doğrulamıştır (χ²(3) = {s(FR['chi2'], 2)}, {p(FR['p'])}, "
-  f"Kendall W = {s(FR['kendall_W'], 2)}). Parametrik ve parametrik olmayan testlerin aynı sonucu vermesi bulgunun sağlamlığını desteklemektedir.")
+  f"Welch ANOVA uygulanmış ve sonuç değişmemiştir (F = {s(AN['welch_F'], 1)}, {p(AN['welch_p'])}). Tukey HSD testinde yalnızca preiktal–postiktal "
+  f"farkı anlamsızdır (düzeltilmiş p = {s(T8b[(T8b.group1 == 'postiktal') & (T8b.group2 == 'preiktal')]['p-adj'].iloc[0], 2)}). Bağımsız nöbetler "
+  f"üzerinde yapılan Friedman testi de fazlar arası farkı doğrulamıştır (χ²(3) = {s(FR['chi2'], 2)}, {p(FR['p'])}, Kendall W = {s(FR['kendall_W'], 2)}). "
+  f"Parametrik ve parametrik olmayan testlerin aynı sonucu vermesi bulgunun sağlamlığını desteklemektedir.")
 TB("Log₁₀(çizgi uzunluğu) için fazlara göre ortalamalar ve tek yönlü ANOVA", "t_anova")
 TAB(["Faz", "n", "Ortalama", "SS", "Tukey HSD grubu"],
-    [[{"interiktal": "İnteriktal", "preiktal": "Preiktal", "iktal": "İktal", "postiktal": "Postiktal"}[f], tam(AN["grup_n"][f]), s(AN["grup_ort"][f], 3), s(AN["grup_ss"][f], 3), TUKEY[f]]
-     for f in ["interiktal", "preiktal", "iktal", "postiktal"]],
+    [["İnteriktal", tam(AN["grup_n"]["interiktal"]), s(AN["grup_ort"]["interiktal"], 3), s(AN["grup_ss"]["interiktal"], 3), "a"],
+     ["Preiktal", tam(AN["grup_n"]["preiktal"]), s(AN["grup_ort"]["preiktal"], 3), s(AN["grup_ss"]["preiktal"], 3), "b"],
+     ["İktal", tam(AN["grup_n"]["iktal"]), s(AN["grup_ort"]["iktal"], 3), s(AN["grup_ss"]["iktal"], 3), "c"],
+     ["Postiktal", tam(AN["grup_n"]["postiktal"]), s(AN["grup_ort"]["postiktal"], 3), s(AN["grup_ss"]["postiktal"], 3), "b"]],
     [3.2, 2.2, 2.5, 2.5, 3.6],
     not_metni=f"F({AN['sd1']}, {tam(AN['sd2'])}) = {s(AN['F'], 1)}, {p(AN['p'])}, η² = {s(AN['eta2'], 3)}. Aynı harfi paylaşan gruplar arasında Tukey HSD'ye göre anlamlı fark yoktur.")
 SEK("sekil_faz_kutu.png", "Nöbet fazlarına göre seçilmiş özniteliklerin kutu grafikleri", "s_faz")
@@ -784,8 +631,7 @@ SEK("sekil_korelasyon.png", "Öznitelikler arası Spearman korelasyon matrisi", 
 
 H("4.7. ROC Analizi (AS4)", 2)
 P(f"Her özniteliğin tek başına bir tanı testi olarak ROC analizi sonuçları aşağıda verilmiştir ({R('t_roc')}, {R('s_auc')}). Tüm özniteliklerde "
-  f"H₀: AUC = 0,5 reddedilmiştir; ancak yalnızca iki öznitelik {'“mükemmel” (AUC ≥ 0,9)' if ROC_LL.AUC >= 0.9 else '“iyi” (AUC ≥ 0,8)'} "
-  f"ayırt edicilik göstermiştir: **log güç** "
+  f"H₀: AUC = 0,5 reddedilmiştir; ancak yalnızca iki öznitelik “mükemmel” (AUC ≥ 0,9) ayırt edicilik göstermiştir: **log güç** "
   f"(AUC = {s(ROC_G.AUC, 3)}; %95 GA {ga(ROC_G.GA_alt, ROC_G.GA_ust, 3)}) ve **çizgi uzunluğu** (AUC = {s(ROC_LL.AUC, 3)}; "
   f"%95 GA {ga(ROC_LL.GA_alt, ROC_LL.GA_ust, 3)}). DeLong testine göre log gücün AUC'si çizgi uzunluğundan anlamlı derecede yüksektir "
   f"(fark = {s(DL1.fark, 3)}, z = {s(DL1.z, 2)}, {p(DL1.p)}). Spektral entropi ve basıklık gibi öznitelikler nöbette **azalan** yönde "
@@ -797,15 +643,10 @@ TAB(["Öznitelik", "Yön", "AUC", "%95 GA", "Kesim", "Duyarlılık", "Özgüllü
     [4.4, 1.2, 1.6, 2.8, 1.8, 2.1, 2.1], boyut=9,
     not_metni="↑: iktal dönemde artar (test pozitif: değer ≥ kesim); ↓: iktal dönemde azalır (test pozitif: değer ≤ kesim).")
 SEK("sekil_auc_orman.png", "Tek öznitelikli tanı testlerinin AUC değerleri ve %95 güven aralıkları", "s_auc", gen=13.5)
-P(f"Hasta bazında incelendiğinde (Ek C) tablo heterojendir: log gücün AUC'si {int((g_auc.auc >= 0.9).sum())}/{N_HASTA} hastada 0,9'un "
-  f"üzerindeyken " + ", ".join(f"{r.hasta} hastasında {s(r.auc, 3)}" for r in g_kotu.itertuples())
-  + (" bulunmuştur. AUC'nin 0,5'in altına inmesi, bu hastada nöbetlerin güç **azalmasıyla** (ör. düşük voltajlı hızlı aktivite / "
-     "elektrodekremental başlangıç) seyrettiğini, yani testin bu hastada **ters yönde** çalıştığını göstermektedir. "
-     if (g_kotu.auc < 0.5).any() else " bulunmuştur. ")
-  + "Çizgi uzunluğu ise " + ", ".join(f"{r.hasta} ({s(r.auc, 3)})" for r in ll_kotu.itertuples())
-  + " hastalarında zayıf kalmıştır; kas artefaktı ve hızlı aktivite gibi nöbet dışı olaylar LL'yi artırmaktadır. Bu bulgular "
-  "**hastalar arası heterojenliğin** tek bir öznitelik ve tek bir eşiğin genellenmesini zorlaştırdığını göstermekte ve öğrenilmiş, "
-  "hastaya uyum sağlayan temsillere (Bölüm 4.13) gerekçe oluşturmaktadır.")
+P(f"Hasta bazında incelendiğinde (Ek C), log gücün AUC'si tüm hastalarda yüksek kalmıştır ({s(g_auc.auc.min(), 3)}–{s(g_auc.auc.max(), 3)}). "
+  f"Buna karşın çizgi uzunluğu chb08 hastasında başarısız olmuştur (AUC = {s(ll_auc_08.auc, 3)}): bu hastada nöbet-dışı epokların medyan "
+  f"LL değeri ({s(ll_auc_08.medyan_nonik, 2)}) iktal medyana ({s(ll_auc_08.medyan_iktal, 2)}) çok yakındır. Bu durum, yüksek frekanslı kas artefaktı ve "
+  f"hızlı aktivite gibi nöbet dışı olayların LL'yi artırdığını ve **hastalar arası heterojenliğin** tek bir eşiğin genellenmesini zorlaştırdığını göstermektedir.")
 SEK("sekil_roc_oznitelik.png", "En iyi üç özniteliğin ve lojistik regresyon modelinin ROC eğrileri (örneklem içi)", "s_roc", gen=11)
 
 H("4.8. Tanı Testi Performansı", 2)
@@ -815,14 +656,12 @@ P(f"En yüksek AUC'ye sahip log güç özniteliği “EEG güç testi” olarak 
   f"{yz(ty['ozgulluk'])}'ini doğru biçimde negatif bulmuştur (özgüllük). PBO = {s(ty['pbo'], 2)}, testin pozitif çıkmasının nöbet olasılığını "
   f"yaklaşık {s(ty['pbo'], 0)} kat artırdığını; NBO = {s(ty['nbo'], 3)} ise negatif sonucun nöbeti güçlü biçimde dışladığını göstermektedir. "
   f"Test sonucu ile gerçek durum arasındaki ilişki anlamlıdır (χ²(1) = {tam(ty['ki2'])}, {p(ty['ki2_p'])}).")
-P(f"Bununla birlikte pozitif kestirim değeri yalnızca {yz(ty['pkd'])}'dur: test pozitif çıkan her {round(1 / ty['pkd'])} epoktan yaklaşık "
-  f"{round(1 / ty['pkd']) - 1}'si aslında nöbet değildir. "
+P(f"Bununla birlikte pozitif kestirim değeri yalnızca {yz(ty['pkd'])}'dur: test pozitif çıkan her 5 epoktan yaklaşık 4'ü aslında nöbet değildir. "
   f"Ders notundaki tanımla yalancı pozitiflik oranı P(YP) = b/(a+b) = {yz(ty['yp_orani_ders'])} iken, literatürdeki yanlış pozitif oranı "
   f"FPR = 1 − özgüllük = {yz(ty['fpr'])}'dur. İki oranın bu kadar farklı olması, düşük prevalansta test pozitiflerinin çoğunun yanlış alarm "
   f"olmasından kaynaklanmaktadır. **Özgüllüğün ≥ %99 olduğu kesimde (≥ {s(t99['kesim'], 2)})** PKD {yz(t99['pkd'])}'a, PBO {s(t99['pbo'], 1)}'ya "
   f"yükselirken duyarlılık {yz(t99['duyarlilik'])}'ye düşmektedir; bu, duyarlılık ile özgüllük arasındaki kaçınılmaz **ödünleşimi** göstermektedir. "
-  f"Karşılaştırma için çizgi uzunluğunun Youden kesiminde duyarlılığı {'daha yüksek' if tll['duyarlilik'] > ty['duyarlilik'] else 'daha düşük'} "
-  f"({yz(tll['duyarlilik'])}), özgüllüğü ise {'daha düşüktür' if tll['ozgulluk'] < ty['ozgulluk'] else 'daha yüksektir'} ({yz(tll['ozgulluk'])}).")
+  f"Karşılaştırma için çizgi uzunluğunun Youden kesiminde duyarlılığı daha yüksek ({yz(tll['duyarlilik'])}) fakat özgüllüğü çok daha düşüktür ({yz(tll['ozgulluk'])}).")
 
 
 def olc(r, ad, d=1, yuzde=True):
@@ -863,16 +702,14 @@ SEK("sekil_ll_histogram.png", "Log güç özniteliğinin sınıflara göre dağ�
 P(f"**Örneklem büyüklüğü yeterliliği:** Duyarlılığı 0,90 ± 0,05 hassasiyetle (%95 güven) tahmin etmek için en az {OB['n_iktal_gerekli']} iktal epok, "
   f"özgüllüğü 0,95 ± 0,02 hassasiyetle tahmin etmek için en az {OB['n_nonik_gerekli']} nöbet-dışı epok gerekmektedir [@buderer1996]. "
   f"Çalışmada {tam(OB['n_iktal_mevcut'])} iktal ve {tam(OB['n_nonik_mevcut'])} nöbet-dışı epok bulunduğundan epok düzeyindeki kestirimler için "
-  f"örneklem yeterlidir. Ancak hasta sayısı ({N_HASTA}) genellenebilirlik açısından sınırlıdır (Bölüm 5.6).")
+  f"örneklem yeterlidir. Ancak hasta sayısı (4) genellenebilirlik açısından sınırlıdır (Bölüm 5.5).")
 
 H("4.9. Prevalansın Kestirim Değerlerine Etkisi", 2)
 P(f"Örneklemdeki iktal oranı ({yz(OZ['orneklem_prevalansi'], 2)}), yalnızca nöbet içeren kayıtlar seçildiği için gerçek nöbet yükünden "
   f"({yz(OZ['nobet_yuku_tum'], 2)}) yaklaşık {s(OZ['orneklem_prevalansi'] / OZ['nobet_yuku_tum'], 1)} kat yüksektir. Bayes teoremi ile hesaplanan "
   f"kestirim değerleri aşağıda verilmiştir ({R('t_prev')}, {R('s_prev')}). Gerçek prevalansta Youden kesimiyle PKD {yz(prev['youden'][k_gercek]['pkd'])}'a, "
-  f"özgüllüğü %99 olan kesimle bile {yz(prev['ozgulluk99'][k_gercek]['pkd'])}'a düşmektedir. Buna karşın NKD, gerçekçi düşük prevalanslarda "
-  f"(gerçek nöbet yükü ve bu örneklem) %{s(100 * min(prev['youden'][k_gercek]['nkd'], prev['youden'][k_orn]['nkd']), 1)}'in üzerindedir; "
-  f"prevalans arttıkça (ör. %50 dengeli örneklemde {yz(prev['youden']['0.5000']['nkd'])}) NKD de düşmektedir. Epok düzeyinde Youden kesimi "
-  f"saatte yaklaşık {s(OZ['yanlis_alarm_saat_epok']['youden'], 0)} yanlış pozitif epok üretmektedir.")
+  f"özgüllüğü %99 olan kesimle bile {yz(prev['ozgulluk99'][k_gercek]['pkd'])}'a düşmektedir. Buna karşın NKD tüm senaryolarda %99'un "
+  f"üzerindedir. Epok düzeyinde Youden kesimi saatte yaklaşık {s(OZ['yanlis_alarm_saat_epok']['youden'], 0)} yanlış pozitif epok üretmektedir.")
 TB("Farklı prevalans senaryolarında pozitif ve negatif kestirim değerleri", "t_prev")
 sen = [(k_gercek, "Gerçek nöbet yükü"), (k_orn, "Bu örneklem"), ("0.1000", "Yüksek riskli izlem"), ("0.5000", "Dengeli örneklem")]
 TAB(["Senaryo", "Prevalans", "PKD (Youden)", "NKD (Youden)", "PKD (Özg. ≥ %99)", "NKD (Özg. ≥ %99)"],
@@ -882,16 +719,11 @@ TAB(["Senaryo", "Prevalans", "PKD (Youden)", "NKD (Youden)", "PKD (Özg. ≥ %99
 SEK("sekil_prevalans.png", "Prevalansa bağlı olarak pozitif ve negatif kestirim değerlerinin değişimi", "s_prev", gen=14)
 
 H("4.10. Çok Değişkenli Lojistik Regresyon", 2)
-vif0 = OZ["vif_gecmis"][0]
-vif_ilk3 = sorted(vif0, key=vif0.get, reverse=True)[:3]
-AD_LOG = {**AD, "ll_log": "log LL"}
-P(f"Başlangıçtaki {len(vif0)} aday değişkende VIF değerleri {s(max(vif0.values()), 0)}'ya kadar yükselmiştir "
-  f"(ör. {', '.join(AD_LOG.get(k, k) for k in vif_ilk3)}). VIF tabanlı eleme sonucunda "
+P(f"Başlangıçtaki 11 aday değişkende VIF değerleri 44'e kadar yükselmiştir (ör. Hjorth hareketlilik, LL ve güç). VIF tabanlı eleme sonucunda "
   f"{len(OZ['vif_secilen'])} değişken kalmış ve tümünün VIF değeri {s(max(OZ['vif_son'].values()), 2)}'nin altına inmiştir. Model istatistiksel olarak "
   f"anlamlıdır (olabilirlik oranı χ²({LR['LR_sd']}) = {s(LR['LR_ki2'], 1)}, {p(LR['LR_p'])}; McFadden R² = {s(LR['mcfadden_R2'], 3)}). "
-  f"Hosmer-Lemeshow testi {'anlamlıdır' if LR['HL_p'] < 0.05 else 'anlamlı değildir'} (χ²({LR['HL_sd']}) = {s(LR['HL'], 2)}, {p(LR['HL_p'])})"
-  + ("; çok büyük örneklemde bu testin küçük kalibrasyon sapmalarını bile yakaladığı bilinmektedir" if LR['HL_p'] < 0.05 else "; model iyi kalibre edilmiştir")
-  + f". Sonuçlar aşağıda verilmiştir ({R('t_lr')}, {R('s_or')}).")
+  f"Hosmer-Lemeshow testi sınırda anlamlıdır (χ²({LR['HL_sd']}) = {s(LR['HL'], 2)}, {p(LR['HL_p'])}); çok büyük örneklemde bu testin küçük "
+  f"kalibrasyon sapmalarını bile yakaladığı bilinmektedir. Sonuçlar aşağıda verilmiştir ({R('t_lr')}, {R('s_or')}).")
 lr_rows = [[r.degisken, s(r.B, 3), s(r.SH, 3), s(r.Wald_z, 2), p(r.p).replace("p ", "").replace("= ", ""),
             f"{s(r.OR, 2)} ({ga(r.OR_GA_alt, r.OR_GA_ust, 2)})", "–" if pd.isna(r.VIF) else s(r.VIF, 2)]
            for r in T13.itertuples() if r.kod != "const"]
@@ -901,12 +733,11 @@ TAB(["Değişken", "B", "SH", "Wald z", "p", "OR (%95 GA) / 1 SS", "VIF"], lr_ro
               f"({ga(LR['auc_orneklem_ici']['ga_alt'], LR['auc_orneklem_ici']['ga_ust'], 3)}).")
 or_g = satir(T13, kod="log_guc")
 P(f"Log güçteki 1 standart sapmalık artış, diğer değişkenler sabitken bir epokun iktal olma odds'unu {s(or_g.OR, 1)} kat artırmaktadır "
-  f"(%95 GA {ga(or_g.OR_GA_alt, or_g.OR_GA_ust, 1)}). Basıklıktaki artış ise odds'u {'azaltmaktadır' if satir(T13, kod='basiklik').OR < 1 else 'artırmaktadır'} "
-  f"(OR = {s(satir(T13, kod='basiklik').OR, 2)}); bu, nöbet sırasında genlik dağılımının daha düzgün (ritmik) hale gelmesiyle uyumludur. "
-  f"Modelin örneklem içi AUC'si ({s(LR['auc_orneklem_ici']['auc'], 3)}), tek başına log güçten ({s(ROC_G.AUC, 3)}) "
-  f"{'yalnızca biraz yüksektir; yani ek değişkenlerin ayırt ediciliğe katkısı sınırlıdır' if LR['auc_orneklem_ici']['auc'] - ROC_G.AUC < 0.03 else 'belirgin biçimde yüksektir'}. "
-  f"Hasta sabit etkileri eklendiğinde model anlamlı biçimde iyileşmiştir (olabilirlik oranı "
-  f"χ²({OZ['lojistik_hasta_etkisi']['sd']}) = {s(OZ['lojistik_hasta_etkisi']['LR_ki2'], 1)}, {p(OZ['lojistik_hasta_etkisi']['p'])}); bu, hastalar arasında taban EEG düzeyinin farklı "
+  f"(%95 GA {ga(or_g.OR_GA_alt, or_g.OR_GA_ust, 1)}). Basıklıktaki artış ise odds'u azaltmaktadır (OR = {s(satir(T13, kod='basiklik').OR, 2)}); "
+  f"bu, nöbet sırasında genlik dağılımının daha düzgün (ritmik) hale gelmesiyle uyumludur. Modelin örneklem içi AUC'si "
+  f"({s(LR['auc_orneklem_ici']['auc'], 3)}), tek başına log güç ({s(ROC_G.AUC, 3)}) ile aynı düzeydedir; yani ek değişkenler ayırt ediciliğe "
+  f"anlamlı katkı sağlamamıştır. Hasta sabit etkileri eklendiğinde model anlamlı biçimde iyileşmiştir (olabilirlik oranı "
+  f"χ²(3) = {s(OZ['lojistik_hasta_etkisi']['LR_ki2'], 1)}, {p(OZ['lojistik_hasta_etkisi']['p'])}); bu, hastalar arasında taban EEG düzeyinin farklı "
   f"olduğunu ve bir **hasta-içi normalizasyon** gereksinimini göstermektedir.")
 SEK("sekil_lojistik_or.png", "Lojistik regresyonda odds oranları ve %95 güven aralıkları (log ölçek)", "s_or", gen=12.5)
 

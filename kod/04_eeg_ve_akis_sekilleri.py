@@ -76,61 +76,34 @@ plt.close(fig)
 # ---------------------------------------------------------------------------
 # 2) İş akışı diyagramı
 # ---------------------------------------------------------------------------
-import json  # noqa: E402
-
-VO = json.loads((SONUC / "veri_ozeti.json").read_text(encoding="utf-8"))
-n_hasta = pd.read_csv(SONUC / "oznitelikler.csv", usecols=["hasta"]).hasta.nunique()
-saat = f"{VO['kayit_suresi_saat']:.1f}".replace(".", ",")
 adimlar = [
-    ("1 · Veri", f"CHB-MIT kafa derisi EEG
-{n_hasta} hasta · {VO['dosyalar']} kayıt
-{saat} saat · {VO['nobet_sayisi']} nöbet"),
-    ("2 · Ön işleme", "18 bipolar kanal
-0,5–40 Hz Butterworth
-4 sn'lik epoklar"),
-    ("3 · Öznitelik", "12 öznitelik / epok
-LL, güç, Hjorth
-göreli bant güçleri"),
-    ("4 · Görüntü işleme", "STFT spektrogramı
-log + hasta-içi
-normalizasyon, artırma"),
-    ("5 · Etiketleme", "İnteriktal · Preiktal
-İktal · Postiktal
-(uzman işaretleri)"),
-    ("6 · İstatistik", "Tanımlayıcı · Normallik
-MWU · Wilcoxon
-KW + Dunn · ANOVA"),
-    ("7 · Tanı testi", "ROC · AUC (DeLong)
-Youden kesimi
-Se · Sp · PKD · NKD"),
-    ("8 · Klasik modeller", "Eşik · LR · RO
-SVM · YSA
-hasta-dışarıda-bırak"),
-    ("9 · Derin öğrenme", "2D-CNN (spektrogram)
-1D-CNN (ham EEG)
-kanal dikkati, Grad-CAM"),
-    ("10 · Değerlendirme", "DeLong · McNemar
-Friedman · olay düzeyi
-canlı web paneli"),
+    ("1 · Veri", "CHB-MIT kafa derisi EEG\n4 hasta · 24 kayıt\n23,6 saat · 24 nöbet"),
+    ("2 · Ön işleme", "18 bipolar kanal\n0,5–40 Hz Butterworth\n4 sn'lik epoklar"),
+    ("3 · Öznitelik", "12 öznitelik / epok\nLL, güç, Hjorth\ngöreli bant güçleri"),
+    ("4 · Etiketleme", "İnteriktal · Preiktal\nİktal · Postiktal\n(uzman işaretleri)"),
+    ("5 · İstatistik", "Tanımlayıcı · Normallik\nMWU · Wilcoxon\nKW + Dunn · ANOVA"),
+    ("6 · Tanı testi", "ROC · AUC (DeLong)\nYouden kesimi\nSe · Sp · PKD · NKD"),
+    ("7 · Modelleme", "Lojistik regresyon\nRO · SVM · YSA\nhasta-dışarıda-bırak"),
+    ("8 · Değerlendirme", "Nöbet düzeyi duyarlılık\nYanlış alarm / 24 saat\nPrevalans → PKD"),
 ]
-renkler = [RENK["mavi"]] * 2 + [RENK["su"]] * 3 + [RENK["turuncu"]] * 2 + [RENK["mor"]] * 3
-fig, ax = plt.subplots(figsize=(12.5, 4.6))
-ax.set_xlim(0, 5)
+renkler = [RENK["mavi"]] * 2 + [RENK["su"]] * 2 + [RENK["turuncu"]] * 2 + [RENK["mor"]] * 2
+fig, ax = plt.subplots(figsize=(10, 4.6))
+ax.set_xlim(0, 4)
 ax.set_ylim(0, 2)
 ax.axis("off")
 for i, ((baslik, metin), r) in enumerate(zip(adimlar, renkler)):
-    sut, sat = i % 5, i // 5
+    sut, sat = i % 4, i // 4
     x0, y0 = sut + 0.07, (1 - sat) + 0.10
     ax.add_patch(FancyBboxPatch((x0, y0), 0.86, 0.80, boxstyle="round,pad=0,rounding_size=0.05",
                                 facecolor="white", edgecolor=r, linewidth=2))
     ax.add_patch(FancyBboxPatch((x0, y0 + 0.58), 0.86, 0.22, boxstyle="round,pad=0,rounding_size=0.05",
                                 facecolor=r, edgecolor=r, linewidth=2))
-    ax.text(x0 + 0.43, y0 + 0.69, baslik, ha="center", va="center", color="white", fontsize=10, fontweight="bold")
-    ax.text(x0 + 0.43, y0 + 0.29, metin, ha="center", va="center", color=RENK["metin"], fontsize=8.6, linespacing=1.45)
-    if sut < 4:
+    ax.text(x0 + 0.43, y0 + 0.69, baslik, ha="center", va="center", color="white", fontsize=10.5, fontweight="bold")
+    ax.text(x0 + 0.43, y0 + 0.29, metin, ha="center", va="center", color=RENK["metin"], fontsize=9, linespacing=1.45)
+    if sut < 3:
         ax.annotate("", xy=(sut + 1.07, y0 + 0.40), xytext=(sut + 0.93, y0 + 0.40),
                     arrowprops=dict(arrowstyle="-|>", color=RENK["metin2"], lw=1.4))
-ax.plot([4.5, 4.5, 0.5, 0.5], [1.10, 1.0, 1.0, 0.96], color=RENK["metin2"], lw=1.4, solid_joinstyle="round")
+ax.plot([3.5, 3.5, 0.5, 0.5], [1.10, 1.0, 1.0, 0.96], color=RENK["metin2"], lw=1.4, solid_joinstyle="round")
 ax.annotate("", xy=(0.5, 0.90), xytext=(0.5, 0.97),
             arrowprops=dict(arrowstyle="-|>", color=RENK["metin2"], lw=1.4))
 fig.savefig(SEKIL / "sekil_akis.png")

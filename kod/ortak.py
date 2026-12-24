@@ -21,10 +21,7 @@ SEKIL.mkdir(exist_ok=True)
 # Proje grubu (ad SOYAD, öğrenci no); sunumdaki konuşmacı sırası da budur
 UYELER = [("Muhammet Sait ASLAN", "211001079"), ("Muhammed İsa ERKAN", "221001019"),
           ("Furkan ALABAŞ", "221001077")]
-# CHB-MIT'ten amaçlı örneklemle seçilen 10 hasta (yalnızca nöbet içeren kayıtlar indirildi)
-HASTALAR = ["chb01", "chb02", "chb03", "chb05", "chb08", "chb11", "chb14", "chb18", "chb20", "chb22"]
-# Derin öğrenme girdileri (spektrogram görüntüleri, ham EEG) OneDrive dışında önbelleğe yazılır
-ONBELLEK = VERI / "onbellek"
+HASTALAR = ["chb01", "chb03", "chb05", "chb08"]
 
 # --------------------------------------------------------------------------
 # Sinyal ve epok ayarları

@@ -111,7 +111,6 @@ def spektro_goruntu(S: np.ndarray, vmin: float, vmax: float, iraksak: bool = Fal
 def cam_bindir(S: np.ndarray, cam: np.ndarray, fx: int = 18, fy: int = 6):
     """Normalize spektrogram (gri) + Grad-CAM ısı haritası (JET) alfa karışımı."""
     taban = spektro_goruntu(S, -3, 3, iraksak=True, fx=fx, fy=fy)
-    cam = cam / max(float(cam.max()), 1e-8)            # gösterilen kanala göre ölçekle
     c = (np.flipud(np.clip(cam, 0, 1)) * 255).astype(np.uint8)
     c = cv2.resize(c, (taban.shape[1], taban.shape[0]), interpolation=cv2.INTER_CUBIC)
     isi = cv2.applyColorMap(c, cv2.COLORMAP_JET)
@@ -120,7 +119,6 @@ def cam_bindir(S: np.ndarray, cam: np.ndarray, fx: int = 18, fy: int = 6):
 
 def sinyal_cam_goruntu(x: np.ndarray, cam: np.ndarray, w: int = 520, h: int = 130):
     """1D: ham sinyal çizgisi, arka planda Grad-CAM yoğunluğu."""
-    cam = cam / max(float(cam.max()), 1e-8)
     c = (np.clip(cam, 0, 1) * 255).astype(np.uint8)[None, :]
     isi = cv2.applyColorMap(cv2.resize(c, (w, h), interpolation=cv2.INTER_LINEAR), cv2.COLORMAP_JET)
     img = cv2.addWeighted(np.full((h, w, 3), 255, np.uint8), 0.55, isi, 0.45, 0)

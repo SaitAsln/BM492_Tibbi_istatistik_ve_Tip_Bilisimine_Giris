@@ -358,8 +358,7 @@ for j, h in enumerate(HASTALAR):
         Sn = X2[idx, kk].float().cpu().numpy()
         axs[0, c].imshow(Sn, origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap=iraksak_cmap(), vmin=-3, vmax=3)
         axs[1, c].imshow(Sn, origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap="gray", vmin=-3, vmax=3)
-        c_ = cam[0, kk].cpu().numpy()
-        axs[1, c].imshow(c_ / max(c_.max(), 1e-8), origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap="jet", alpha=0.5,
+        axs[1, c].imshow(cam[0, kk].cpu().numpy(), origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap="jet", alpha=0.5,
                          vmin=0, vmax=1)
         axs[0, c].set_title(f"{h} · {KANALLAR[kk]}\nP(nöbet) = {float(p_[0]):.2f}".replace(".", ","), fontsize=9.5)
         for a_ in axs[:, c]:

@@ -1,16 +1,16 @@
 {
-  "dosyalar": 52,
-  "toplam_epok": 44910,
+  "dosyalar": 24,
+  "toplam_epok": 21281,
   "duz_sinyal_dislanan": 1,
-  "gecis_dislanan": 87,
-  "analize_giren_epok": 44822,
+  "gecis_dislanan": 33,
+  "analize_giren_epok": 21247,
   "faz_sayilari": {
-    "interiktal": 27889,
-    "ara": 7602,
-    "preiktal": 4137,
-    "postiktal": 4136,
-    "iktal": 1058
+    "interiktal": 13765,
+    "ara": 3351,
+    "preiktal": 1783,
+    "postiktal": 1783,
+    "iktal": 565
   },
-  "nobet_sayisi": 55,
-  "kayit_suresi_saat": 49.9
+  "nobet_sayisi": 24,
+  "kayit_suresi_saat": 23.65
 }

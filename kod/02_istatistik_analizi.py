@@ -404,7 +404,7 @@ OZET["lojistik"] = {"n": int(mod.nobs), "log_olabilirlik": mod.llf, "null_ll": m
 Xh = pd.concat([Xc, pd.get_dummies(df["hasta"], drop_first=True, dtype=float)], axis=1)
 mod_h = sm.Logit(y, Xh).fit(disp=0, maxiter=200)
 lr_h = 2 * (mod_h.llf - mod.llf)
-OZET["lojistik_hasta_etkisi"] = {"LR_ki2": lr_h, "sd": int(df["hasta"].nunique() - 1), "p": float(stats.chi2.sf(lr_h, df["hasta"].nunique() - 1)),
+OZET["lojistik_hasta_etkisi"] = {"LR_ki2": lr_h, "sd": 3, "p": float(stats.chi2.sf(lr_h, 3)),
                                  "mcfadden_R2": mod_h.prsquared,
                                  "OR_ana": float(np.exp(mod_h.params.get(secilen[0], np.nan))),
                                  "ana_degisken": secilen[0]}
@@ -578,7 +578,7 @@ for ad, renk, etiket in [("youden", RENK["mavi"], "Youden kesimi"), ("ozgulluk99
     ax.plot(prev, ppv, color=renk, lw=2, label=f"PKD – {etiket}")
 ppv, npv = ia.ppv_npv_prevalans(tani["youden"]["duyarlilik"], tani["youden"]["ozgulluk"], prev)
 ax.plot(prev, npv, color=RENK["su"], lw=2, label="NKD – Youden kesimi")
-for p_, et, xk, yk, ha in [(OZET["nobet_yuku_tum"], f"Gerçek nöbet yükü\n({len(HASTALAR)} hastanın tüm kayıtları)", 0.93, 0.88, "right"),
+for p_, et, xk, yk, ha in [(OZET["nobet_yuku_tum"], "Gerçek nöbet yükü\n(4 hastanın tüm kayıtları)", 0.93, 0.88, "right"),
                            (OZET["orneklem_prevalansi"], "Bu örneklem", 1.08, 0.53, "left")]:
     ax.axvline(p_, color="#898781", lw=1)
     ax.text(p_ * xk, yk, f"{et}\n%{100 * p_:.2f}".replace(".", ","), fontsize=7.5, color=RENK["metin2"],
