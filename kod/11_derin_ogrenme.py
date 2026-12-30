@@ -226,7 +226,7 @@ i_ik = ik[np.argsort(-LG[ik])][len(ik) // 4]
 ii = np.where((hasta == h0) & (meta["faz"].to_numpy() == "interiktal"))[0]
 i_ii = ii[len(ii) // 2]
 kanal = KANALLAR.index("F3-C3") if "F3-C3" in KANALLAR else 0
-fig, axs = plt.subplots(2, 4, figsize=(13, 5.6), gridspec_kw={"width_ratios": [1.5, 1, 1, 1]})
+fig, axs = plt.subplots(2, 4, figsize=(13, 5.6), gridspec_kw={"width_ratios": [1.5, 1, 1, 1]}, layout="constrained")
 for r_, (idx, baslik) in enumerate([(i_ii, "İnteriktal epok"), (i_ik, "İktal (nöbet) epoğu")]):
     x = HAM[idx, kanal].astype(float) * NORM[f"{h0}_ham_olcek"][kanal]
     t = np.arange(len(x)) / 128
@@ -239,12 +239,16 @@ for r_, (idx, baslik) in enumerate([(i_ii, "İnteriktal epok"), (i_ik, "İktal (
     ext = [0, 4, 1, 40]
     im1 = axs[r_, 1].imshow(Sdb, origin="lower", aspect="auto", extent=ext, cmap="inferno", vmin=-10, vmax=35)
     im2 = axs[r_, 2].imshow(Sn, origin="lower", aspect="auto", extent=ext, cmap=iraksak_cmap(), vmin=-3, vmax=3)
-    torch.manual_seed(3 + r_)
-    Sa = dm.artir(torch.from_numpy(SP[idx][None].astype(np.float32)), "spektro2d")[0, kanal].numpy()
+    for tohum in range(200):     # gösterilen kanalın düşürülmediği, maskelerin göründüğü bir artırma örneği
+        torch.manual_seed(tohum)
+        Sa = dm.artir(torch.from_numpy(SP[idx][None].astype(np.float32)), "spektro2d")[0, kanal].numpy()
+        duz = np.abs(Sa) < 0.4
+        if 3 <= duz.all(1).sum() <= 7 and 1 <= duz.all(0).sum() <= 3:
+            break
     axs[r_, 3].imshow(Sa, origin="lower", aspect="auto", extent=ext, cmap=iraksak_cmap(), vmin=-3, vmax=3)
     for a_ in axs[r_, 1:]:
         a_.grid(False)
-        a_.set_ylabel("Frekans (Hz)")
+    axs[r_, 1].set_ylabel("Frekans (Hz)")
     if r_ == 1:
         for a_ in axs[1]:
             a_.set_xlabel("Zaman (sn)")
@@ -261,10 +265,10 @@ ax.set_xlim(0, 13)
 ax.set_ylim(0, 3.1)
 ax.axis("off")
 kutular = [
-    ("Girdi görüntüsü\n18 kanal × 40 Hz × 13\n(veya ham: 18 × 512)", RENK["mavi"]),
-    ("Kanal-paylaşımlı CNN\n4 evrişim bloğu\n(BN + ReLU + havuzlama)", RENK["su"]),
-    ("18 kanal belirteci\n(64 boyut)\n+ kanal konum gömmesi", RENK["sari"]),
-    ("Transformer kodlayıcı\n4 başlıklı öz-dikkat\n(kanallar arası ilişki)", RENK["mor"]),
+    ("Spektrogram\n18×40×13\n(ham: 18×512)", RENK["mavi"]),
+    ("Kanal-paylaşımlı\nCNN\n4 evrişim bloğu", RENK["su"]),
+    ("18 kanal belirteci\n(64 boyut)\n+ konum gömmesi", RENK["sari"]),
+    ("Transformer\n4 başlıklı öz-dikkat\n(kanallar arası)", RENK["mor"]),
     ("Dikkat havuzlama\nkanal ağırlıkları α\n(açıklanabilirlik)", RENK["magenta"]),
     ("Sınıflandırıcı\nTam bağlantılı + σ\nP(nöbet)", RENK["turuncu"]),
 ]
@@ -273,7 +277,7 @@ for i, (metin, renk) in enumerate(kutular):
     x0 = 0.1 + i * (w + gap)
     ax.add_patch(FancyBboxPatch((x0, 0.7), w, 1.7, boxstyle="round,pad=0.02,rounding_size=0.12",
                                 fc=renk + "22", ec=renk, lw=1.6))
-    ax.text(x0 + w / 2, 1.55, metin, ha="center", va="center", fontsize=9.2)
+    ax.text(x0 + w / 2, 1.55, metin, ha="center", va="center", fontsize=10.5)
     if i < len(kutular) - 1:
         ax.annotate("", xy=(x0 + w + gap - 0.03, 1.55), xytext=(x0 + w + 0.03, 1.55),
                     arrowprops=dict(arrowstyle="-|>", color=RENK["metin2"], lw=1.4))
@@ -324,13 +328,13 @@ sira = list(ortalama_sira.index)
 for j, ad in enumerate(sira):
     d_ = genis[ad]
     ax.scatter(np.arange(n) + (j - len(sira) / 2) * 0.07, d_.to_numpy(), s=36 if ad in DERIN.values() else 26,
-               marker="D" if ad in DERIN.values() else "o", color=MR[ad], label=f"{ad} (ort. sıra {ortalama_sira[ad]:.1f})".replace(".", ","),
+               marker="D" if ad in DERIN.values() else "o", color=MR[ad], label=f"{ad} (ort. sıra " + f"{ortalama_sira[ad]:.1f})".replace(".", ","),
                zorder=3)
 ax.set_xticks(range(n), genis.index)
 ax.set_ylabel("AUC (test hastası)")
 ax.set_title(f"Hasta bazında AUC – Friedman χ²({k - 1}) = {fr.statistic:.2f}, p = {fr.pvalue:.4f}, Kendall W = {kendall_w:.2f}".replace(".", ","),
              loc="left")
-ax.legend(fontsize=7.5, ncol=2, loc="lower left")
+ax.legend(fontsize=8, ncol=1, loc="center left", bbox_to_anchor=(1.01, 0.5))
 fig.savefig(SEKIL / "sekil_hasta_auc.png")
 plt.close(fig)
 
@@ -358,7 +362,8 @@ for j, h in enumerate(HASTALAR):
         Sn = X2[idx, kk].float().cpu().numpy()
         axs[0, c].imshow(Sn, origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap=iraksak_cmap(), vmin=-3, vmax=3)
         axs[1, c].imshow(Sn, origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap="gray", vmin=-3, vmax=3)
-        axs[1, c].imshow(cam[0, kk].cpu().numpy(), origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap="jet", alpha=0.5,
+        c_ = cam[0, kk].cpu().numpy()
+        axs[1, c].imshow(c_ / max(c_.max(), 1e-8), origin="lower", aspect="auto", extent=[0, 4, 1, 40], cmap="jet", alpha=0.5,
                          vmin=0, vmax=1)
         axs[0, c].set_title(f"{h} · {KANALLAR[kk]}\nP(nöbet) = {float(p_[0]):.2f}".replace(".", ","), fontsize=9.5)
         for a_ in axs[:, c]:

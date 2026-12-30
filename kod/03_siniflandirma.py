@@ -149,54 +149,12 @@ def lopo(veri: pd.DataFrame, ad: str):
 # ---------------------------------------------------------------------------
 # Olay (nöbet) düzeyinde değerlendirme
 # ---------------------------------------------------------------------------
-K_ARDISIK = 2  # alarm için ardışık pozitif epok sayısı (2 x 4 sn = 8 sn)
-
-
-def alarmlar(d: pd.DataFrame, tahmin: np.ndarray):
-    """Her dosyada ardışık >= K pozitif epok -> alarm olayı. (baslangic_sn, alarm_ani_sn, bitis_sn)"""
-    sonuc = {}
-    d = d.assign(p=tahmin)
-    for dosya, g in d.groupby("dosya"):
-        g = g.sort_values("epok")
-        ep = g["epok"].to_numpy()
-        p = g["p"].to_numpy()
-        olaylar, i = [], 0
-        while i < len(ep):
-            if p[i] == 1:
-                j = i
-                while j + 1 < len(ep) and p[j + 1] == 1 and ep[j + 1] - ep[j] <= 2:  # tek epokluk boşluğa (geçiş) tolerans
-                    j += 1
-                if j - i + 1 >= K_ARDISIK:
-                    olaylar.append((ep[i] * EPOK_SN, ep[i + K_ARDISIK - 1] * EPOK_SN + EPOK_SN, ep[j] * EPOK_SN + EPOK_SN))
-                i = j + 1
-            else:
-                i += 1
-        sonuc[dosya] = olaylar
-    return sonuc
+from olay_degerlendirme import K_ARDISIK, alarmlar  # noqa: E402,F401
+from olay_degerlendirme import olay_degerlendir as _olay  # noqa: E402
 
 
 def olay_degerlendir(d: pd.DataFrame, tahmin: np.ndarray):
-    al = alarmlar(d, tahmin)
-    tespit, gecikme, yanlis = 0, [], 0
-    for dosya, olaylar in al.items():
-        nobetler = nb[nb.dosya == dosya][["baslangic_sn", "bitis_sn"]].to_numpy()
-        kullanilan = set()
-        for (sb, se) in nobetler:
-            ust = [o for o in olaylar if o[0] < se and o[2] > sb]
-            if ust:
-                tespit += 1
-                gecikme.append(max(0.0, min(o[1] for o in ust) - sb))
-                kullanilan.update(ust)
-        yanlis += sum(1 for o in olaylar if o not in kullanilan)
-    nonik_saat = (d["y"] == 0).sum() * EPOK_SN / 3600
-    n_nobet = len(nb)
-    return {"tespit_edilen": tespit, "nobet_sayisi": n_nobet, "olay_duyarliligi": tespit / n_nobet,
-            "olay_duyarliligi_ga": ia.wilson(tespit, n_nobet),
-            "medyan_gecikme_sn": float(np.median(gecikme)) if gecikme else np.nan,
-            "gecikme_q1": float(np.percentile(gecikme, 25)) if gecikme else np.nan,
-            "gecikme_q3": float(np.percentile(gecikme, 75)) if gecikme else np.nan,
-            "yanlis_alarm": yanlis, "yanlis_alarm_saat": yanlis / nonik_saat,
-            "yanlis_alarm_24s": 24 * yanlis / nonik_saat}
+    return _olay(d, tahmin, nb)
 
 
 # ---------------------------------------------------------------------------
@@ -280,6 +238,8 @@ ozet = {"en_iyi_model": en_iyi, "k_ardisik": K_ARDISIK, "lr_oznitelikleri": VIF_
         "T14": T14.drop(columns=["duy_ga", "ozg_ga", "olay_duyarliligi_ga"]).to_dict(orient="records")}
 (SONUC / "siniflandirma_ozet.json").write_text(json.dumps(ozet, indent=2, ensure_ascii=False, default=float),
                                                encoding="utf-8")
+np.savez_compressed(SONUC / "oof_tahminler.npz", **{k: v for k, v in tahminler.items()})
+(SONUC / "oof_esikler.json").write_text(json.dumps(esik_kayit, indent=1, ensure_ascii=False), encoding="utf-8")
 np.savez_compressed(SONUC / "oof_skorlar.npz", **{k.replace(" ", "_").replace("|", "").replace("(", "").replace(")", ""): v
                                                   for k, v in skorlar.items()})
 

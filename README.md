@@ -21,6 +21,9 @@ Ham veri (~2,1 GB) depoya **dahil değildir**. Aynı klasör yapısıyla indiril
 set EPI_VERI=C:\yol\epilepsi_veri      # chbXX\chbXX-summary.txt, chbXX\*.edf, SUBJECT-INFO
 ```
 
+## Etik ve veri
+Yalnızca açık erişimli, kimliksizleştirilmiş veri kullanıldı. Sistem bir tanı aracı değil, karar destek prototipidir.
+
 ## Klasörler
 | Klasör | İçerik |
 |---|---|
@@ -28,7 +31,14 @@ set EPI_VERI=C:\yol\epilepsi_veri      # chbXX\chbXX-summary.txt, chbXX\*.edf, S
 | `web/` | Canlı eğitim ve karar destek paneli (FastAPI + WebSocket; grafik kütüphanesi yerel, internetsiz çalışır) |
 | `sonuclar/` | 10 hastalık analizin tüm tabloları (CSV/JSON) ve model skorları |
 | `sekiller/` | Rapor ve sunum şekilleri (PNG) |
-| `belgeler_4hasta_surumu/` | Teslim edilmiş rapor, sunum ve soru-cevap belgesi (**ilk 4 hastalık sürüm**; aşağıdaki nota bakın) |
+
+## İki sürüm
+| Sürüm | Yer | Panel adresi |
+|---|---|---|
+| Python betikleri (`.py`) | depo kökü | `http://127.0.0.1:8000` |
+| Jupyter not defterleri (`.ipynb`) | `notebook_surumu/` | `http://127.0.0.1:8010` |
+
+İki sürümün kodu aynıdır. Portları ve model önbellekleri ayrı olduğu için aynı anda çalışabilirler.
 
 ## Çalıştırma
 ```
@@ -42,7 +52,7 @@ python 04_eeg_ve_akis_sekilleri.py
 cd ..
 python web/sunucu.py               # http://127.0.0.1:8000 – canlı eğitim paneli
 ```
-Rapor ve sunum üretimi `05`–`09` betikleriyle yapılır (Word/PowerPoint ve Node.js `pptxgenjs` gerekir).
+Belgeler: `07` (sayılar) → `05` (rapor) · `08` (sunum, Node.js `pptxgenjs`) · `09` (soru-cevap) → `06` (PDF; Word ve PowerPoint gerekir).
 
 ## Başlıca sonuçlar (10 hasta, LOPO)
 | Yöntem | AUC (%95 GA) | Yakalanan nöbet | Yanlış alarm / 24 sa |
@@ -56,8 +66,6 @@ Rapor ve sunum üretimi `05`–`09` betikleriyle yapılır (Word/PowerPoint ve N
 - Hasta bazında yöntemler arasında anlamlı fark var: Friedman χ²(7) = 18,37, p = 0,010.
 - Ancak derin modellerle en iyi klasik model arasındaki ikili farklar, Holm düzeltmesinden sonra anlamlı değil (Wilcoxon).
 - 2D-CNN en az yanlış alarmı veriyor.
-- chb14'te güç testi tersine çalışıyor (AUC 0,08); 2D-CNN bu hastada AUC'yi 0,67'ye çıkarıyor.
+- En zor hasta chb14: tek güç eşiği tersine çalışıyor (AUC 0,08). 2D-CNN 0,67'ye, normalize SVM 0,90'a ulaşıyor.
 
-## Durum notu
-`belgeler_4hasta_surumu/` içindeki rapor ve sunum, projenin **ilk 4 hastalık** analizine aittir.
-10 hasta, derin öğrenme ve web paneli sonuçları henüz bu belgelere işlenmedi. `kod/05_rapor_olustur.py` kısmen güncellendi; `08_sunum_olustur.js` ve `09_sunum_rehberi.py` güncellenmedi.
+Paneli açmak için `PANELI_BASLAT.bat` dosyasına çift tıklayın.

@@ -21,49 +21,60 @@ paragraf(doc, "Bu belge sunumun “Zaman yönetimi”, “Sunum becerisi” ve �
               "Her slaydın ayrıntılı konuşma metni PowerPoint dosyasındaki **konuşmacı notlarında** yer almaktadır "
               "(Görünüm → Not Sayfası veya Sunucu Görünümü).")
 
-baslik(doc, "1. Zaman Planı (hedef: 15–16 dakika + soru-cevap)", 1)
+baslik(doc, "1. Zaman Planı (hedef: 19–20 dakika + soru-cevap)", 1)
 plan = [
-    (1, "Kapak", "K1", "0:30", "0:30"), (2, "Problem", "K1", "1:00", "1:30"), (3, "Amaç ve araştırma soruları", "K1", "1:00", "2:30"),
-    (4, "Veri ve yöntem", "K1", "1:15", "3:45"), (5, "Örnek EEG", "K1", "0:45", "4:30"), (6, "Tanımlayıcı istatistikler", "K1", "1:00", "5:30"),
-    (7, "Hipotez testleri (AS1, AS2)", "K2", "1:15", "6:45"), (8, "Fazlar arası karşılaştırma (AS3)", "K2", "1:00", "7:45"),
-    (9, "ROC analizi (AS4)", "K2", "1:00", "8:45"), (10, "Tanı testi 2×2 tablo", "K2", "1:15", "10:00"),
-    (11, "Prevalans ve Bayes", "K2", "1:00", "11:00"), (12, "Lojistik regresyon", "K3", "1:00", "12:00"),
-    (13, "Alternatif yöntemler (AS5)", "K3", "1:15", "13:15"), (14, "Olay düzeyi değerlendirme", "K3", "1:00", "14:15"),
-    (15, "Tartışma", "K3", "0:45", "15:00"), (16, "Sonuç ve öneriler", "K3", "0:45", "15:45"), (17, "Teşekkürler / Sorular", "Tüm grup", "–", "–"),
-    ("18–20", "Yedek slaytlar (yalnızca soru gelirse)", "–", "–", "–"),
+    (1, "Kapak", "K1", "0:30", "0:30"),
+    (2, "Problem", "K1", "1:00", "1:30"),
+    (3, "Amaç ve araştırma soruları", "K1", "1:00", "2:30"),
+    (4, "Veri ve yöntem", "K1", "1:15", "3:45"),
+    (5, "Örnek EEG", "K1", "0:45", "4:30"),
+    (6, "Tanımlayıcı istatistikler", "K1", "1:00", "5:30"),
+    (7, "Hipotez testleri (AS1, AS2)", "K2", "1:15", "6:45"),
+    (8, "Fazlar arası karşılaştırma (AS3)", "K2", "1:00", "7:45"),
+    (9, "ROC analizi (AS4)", "K2", "1:00", "8:45"),
+    (10, "Tanı testi 2×2 tablo", "K2", "1:15", "10:00"),
+    (11, "Prevalans ve Bayes", "K2", "1:00", "11:00"),
+    (12, "Lojistik regresyon", "K3", "0:45", "11:45"),
+    (13, "Klasik yöntemler (AS5)", "K3", "1:00", "12:45"),
+    (14, "Görüntü işleme (AS6)", "K3", "0:35", "13:20"),
+    (15, "Derin öğrenme modelleri", "K3", "0:40", "14:00"),
+    (16, "Derin öğrenme sonuçları", "K3", "1:00", "15:00"),
+    (17, "Olay düzeyi", "K3", "0:45", "15:45"),
+    (18, "Canlı panel gösterimi", "K1", "1:30", "17:15"),
+    (19, "Klinik kullanım, etik ve KVKK", "K2", "0:45", "18:00"),
+    (20, "Tartışma", "K2", "0:45", "18:45"),
+    (21, "Sonuç ve öneriler", "K3", "0:45", "19:30"),
+    (22, "Teşekkürler / Sorular", "Tüm grup", "–", "–"),
+    ("23–27", "Yedek slaytlar (yalnızca soru gelirse)", "–", "–", "–"),
 ]
 akademik_tablo(doc, ["Slayt", "İçerik", "Konuşmacı", "Süre", "Toplam"], [[str(a), b, c, d, e] for a, b, c, d, e in plan],
                [1.6, 7.6, 2.4, 2.0, 2.4], hiza=["C", "L", "C", "C", "C"], boyut=10,
-               not_metni=", ".join(f"K{i}: {ad}" for i, (ad, _) in enumerate(UYELER, 1)) + ". Hoca süre sınırı verirse (ör. 10 dk), slayt 5, 8 ve 12 kısaltılabilir; "
-                         "önemli mesajlar slayt 7, 10, 11, 13 ve 14'tedir.")
+               not_metni=", ".join(f"K{i}: {ad}" for i, (ad, _) in enumerate(UYELER, 1)) + ". Hoca süre sınırı verirse (ör. 15 dk), slayt 5, 8, 12 ve 15 birer cümleyle geçilir; "
+                         "önemli mesajlar slayt 7, 11, 13, 16 ve 19'dadır.")
 
 baslik(doc, "2. Sunum Becerisi İçin Kontrol Listesi", 1)
-for m in ["**Prova:** Sunumu en az iki kez kronometre ile, üç konuşmacı birlikte prova edin; geçiş noktaları slayt 6 → 7 ve 11 → 12'dir. Geçiş cümleleri konuşmacı notlarının sonunda yazılıdır.",
+for m in ["**Prova:** Sunumu en az iki kez kronometre ile, üç konuşmacı birlikte prova edin; konuşmacı slayt 7, 12, 18, 19 ve 21'de değişir. Geçiş cümleleri konuşmacı notlarının sonunda yazılıdır.",
           "**Soru paylaşımı:** Soruyu, ilgili bölümü sunan üye yanıtlasın: veri, ön işleme ve tanımlayıcı istatistik → K1; "
-          "hipotez testleri, ROC, tanı testi ve prevalans → K2; lojistik regresyon, model karşılaştırması ve sonuçlar → K3.",
+          "hipotez testleri, ROC, tanı testi ve prevalans → K2; lojistik regresyon, modeller ve derin öğrenme → K3.",
           "**Slaydı okumayın:** Başlıklar zaten mesajı veriyor; siz “neden önemli?” sorusunu yanıtlayın.",
           "**Göz teması:** Hocaya ve sınıfa bakın; ekrana yalnızca bir grafiği gösterirken dönün.",
           "**Beden dili:** Ellerinizi serbest bırakın, sabit durmayın ama sürekli de yürümeyin; konuşmayan üyeler aktif dinlesin.",
-          "**Ses tonu:** Sayıları vurgulayın (“yüzde doksan bir buçuk”), cümle sonlarında duraksayın.",
+          "**Ses tonu:** Sayıları vurgulayın (“55 nöbetin 53'ü”), cümle sonlarında duraksayın.",
           "**Renk dili:** Sunumun başında belirtin: turuncu = nöbet, mavi = nöbet-dışı. Tüm grafikler bu kurala uyar.",
           "**Teknik hazırlık:** Sunumu PDF olarak da yanınızda bulundurun (yazı tipi/sürüm sorunlarına karşı)."]:
     madde(doc, m)
 
 baslik(doc, "3. Olası Sorular ve Yanıtlar", 1)
 SC = [
-    ("Neden yalnızca 4 hasta kullandınız?",
-     "Veri boyutu (4 hasta için bile ≈950 MB) ve proje süresi nedeniyle. Epok düzeyinde örneklem yeterli: Buderer formülüne göre duyarlılığı "
-     "0,90 ± 0,05 hassasiyetle tahmin etmek için 139 iktal epok gerekirken 565 iktal epokumuz var. Ancak hasta sayısı genellenebilirliği "
-     "sınırlıyor; bunu sınırlılık olarak raporladık ve gelecek çalışmada 23 hastanın tamamını öneriyoruz."),
+    ("Neden yalnızca 10 hasta kullandınız?",
+     f"İndirme boyutu ve hesaplama süresi nedeniyle. Epok sayısı yeterli: Buderer formülüne göre 139 nöbet epoğu gerekirken {V['n_iktal']} var. Ama hasta sayısı genellenebilirliği sınırlıyor; bunu sınırlılık olarak yazdık. İlk denememiz 4 hastaylaydı ve en iyi yöntem tek eşik çıkmıştı; 10 hastada bu değişti."),
     ("Neden parametrik olmayan testler seçtiniz?",
      "Shapiro-Wilk ve Lilliefors testlerine göre 24 dağılımın hepsinde normallik reddedildi. Yine de log dönüşüm sonrası ANOVA, Welch ANOVA ve "
      "Tukey de uyguladık; parametrik ve parametrik olmayan testler aynı sonucu verdi."),
     ("Epoklar bağımsız mı? p değerleri güvenilir mi?",
-     "Değil; komşu epoklar birbirine bağımlı (otokorelasyon). Bu yüzden epok düzeyindeki p değerlerini ihtiyatla yorumladık ve her nöbeti kendi "
-     "nöbet-öncesi tabanıyla karşılaştırarak 24 bağımsız birimle Wilcoxon testi yaptık. Epok düzeyinde 10/12, nöbet düzeyinde 3/12 öznitelik anlamlı kaldı."),
-    ("AUC = 0,966 ne anlama geliyor?",
-     "Rastgele seçilen bir nöbet epoku ile rastgele seçilen bir nöbet-dışı epok karşılaştırıldığında, nöbet epokunun daha yüksek güç değerine sahip "
-     "olma olasılığı %96,6'dır. Bu aynı zamanda Mann-Whitney U istatistiğinin n₁·n₂'ye bölünmüş hâlidir (AUC = U/(n₁n₂))."),
+     f"Değil; komşu epoklar birbirine bağımlı. Bu yüzden her nöbeti kendi öncesiyle karşılaştırıp {V['nobet_n']} nöbetle Wilcoxon testi yaptık. Epok düzeyinde {V['anlamli_epok']}/12, nöbet düzeyinde {V['anlamli_nobet']}/12 öznitelik anlamlı."),
+    ("AUC = 0,885 ne anlama geliyor?",
+     f"Rastgele bir nöbet epoğunun gücünün, rastgele bir nöbet-dışı epoktan yüksek olma olasılığı yaklaşık %88. Bu aynı zamanda Mann-Whitney U'nun n₁·n₂'ye bölümüdür. Ancak bu havuzlanmış değer; {V['g_kotu_hasta']} hastasında AUC {V['g_kotu_auc']}, yani güç nöbette azalıyor."),
     ("Youden indeksi nedir, neden onu kullandınız?",
      "J = duyarlılık + özgüllük − 1; iki ölçüte eşit ağırlık veren kesim noktasını seçer. Klinikte yanlış alarm ve kaçırılan nöbetin maliyeti farklı "
      "olduğu için ikinci bir çalışma noktası (özgüllük ≥ %99) ve olay düzeyi ödünleşim eğrisi de sunduk."),
@@ -76,29 +87,29 @@ SC = [
     ("DeLong testi nedir?",
      "Aynı örneklem üzerinde hesaplanan iki ROC eğrisinin AUC'leri arasındaki farkı, eğriler arasındaki korelasyonu hesaba katarak test eden "
      f"parametrik olmayan bir yöntemdir. Log güç ile çizgi uzunluğu arasındaki fark anlamlıydı (z = {V['delong_z']}, p < 0,001)."),
-    ("Lojistik regresyondaki OR = 41,5 nasıl yorumlanır?",
-     "Değişkenler standartlaştırıldığı için log güçteki 1 standart sapmalık artış (≈ 0,53 log₁₀ birimi, yani varyansta ≈ 3,4 kat artış), diğer "
-     "değişkenler sabitken bir epokun nöbet olma odds'unu 41,5 kat artırır."),
+    ("Lojistik regresyondaki OR = 9,4 nasıl yorumlanır?",
+     f"Değişkenler standartlaştırıldı. Log güç 1 standart sapma artınca, diğer değişkenler sabitken nöbet odds'u {V['lr_or_g']} kat artar. Bu olasılık değil, odds artışıdır."),
     ("Hosmer-Lemeshow testi anlamlı çıktı; model kötü mü?",
-     "Hayır. p = 0,045 sınırdadır ve n > 20.000 olduğunda bu test çok küçük kalibrasyon sapmalarını bile anlamlı bulur. Ayırt edicilik (AUC 0,963) yüksektir."),
-    ("Karmaşık modeller (RO, SVM, YSA) neden daha kötü çıktı?",
-     "Her seferinde yalnızca 3 hastayla eğitildiler ve hastaya özgü örüntüleri ezberlediler (aşırı öğrenme). Hasta-dışarıda-bırak doğrulaması bu sorunu "
-     "ortaya çıkarır; rastgele epok bölmesi yapsaydık aynı hastanın komşu epokları hem eğitimde hem testte olacağından sonuçlar yapay olarak yüksek çıkardı."),
+     f"Kalibrasyon kusursuz değil, bunu kabul ediyoruz. Ama 44 binden fazla gözlemde bu test küçük sapmaları da anlamlı bulur. Modeli olasılık vermek için değil, hangi değişkenlerin etkili olduğunu görmek için kullandık."),
+    ("SVM neden tek eşikten ve derin öğrenmeden iyi çıktı?",
+     f"Tek eşik nöbette gücün arttığını varsayar; bu her hastada doğru değil. SVM 12 özniteliği birlikte kullandığı için chb14 gibi hastalarda da çalışıyor (AUC 0,90'a karşı 0,08). Derin ağlar ise öznitelikleri kendileri öğreniyor ve bunun için 10 hasta az."),
     ("Hasta-içi normalizasyon için nöbet etiketi gerekiyor mu?",
      "Hayır. Her hastanın tüm epoklarının medyanı ve çeyrekler arası açıklığı kullanılır; etiket gerekmez. Klinikte hastanın ilk saatlik taban kaydıyla yapılabilir."),
     ("Veri sızıntısı var mı?",
-     "Model ve karar eşiği yalnızca eğitim hastalarıyla (iç LOPO döngüsü) belirlendi; test hastası hiçbir aşamada kullanılmadı. Yalnızca olay düzeyi ödünleşim "
-     "eğrisi havuzlanmış veride çizildi; bunu iyimser üst sınır olarak belirttik."),
-    ("24 saatte 258 yanlış alarm kabul edilebilir mi?",
-     f"Hayır; literatürde saatte 0,1–5 (24 saatte 2,4–120) bildiriliyor. Eşiği yükseltince 24/24 nöbet yakalanırken 24 saatte {V['pareto_ya24']} yanlış alarma iniyor. "
-     "Artefakt ayıklama ve hastaya özgü kalibrasyonla daha da azaltılabilir."),
+     "Test hastası eğitimde ve eşik seçiminde kullanılmadı. İki noktayı açıkça yazdık: normalizasyon test hastasının kendi kaydını etiketsiz kullanıyor, olay düzeyindeki yüksek eşikler ise sonuçlara bakılarak bulundu, yani iyimser."),
+    ("24 saatte 338 yanlış alarm kabul edilebilir mi?",
+     f"Hayır. Saatte yaklaşık 14 eder; literatürde saatte 0,1–5 bildiriliyor. Eşiği yükseltince aynı sayıda nöbetle {V['pareto_ya24']}'e iniyor, bu da hâlâ yüksek. Sistem canlı alarm için değil, kaydı sonradan incelerken öncelik vermek için uygun."),
     ("Neden 4 saniyelik epok?",
-     "Zaman çözünürlüğü ile frekans çözünürlüğü (Welch ile 0,5 Hz) arasında bir denge; literatürde 1–5 sn yaygındır ve en kısa nöbetimiz 27 sn olduğu için her nöbet en az 6 epok içerir."),
+     f"Zaman ve frekans çözünürlüğü arasında bir denge. En kısa nöbet {V['sure_min']} saniye; daha uzun epok seçseydik kısa nöbetleri kaçırabilirdik."),
     ("Neden Bonn değil de CHB-MIT?",
      "Bonn veri seti seçilmiş, artefaktsız, kısa tek kanallı segmentlerden oluşur ve çok yüksek ama gerçekçi olmayan doğruluklar verir. CHB-MIT sürekli, çok kanallı "
      "ve klinik koşullara daha yakındır."),
     ("Etik ve KVKK açısından sorun var mı?",
-     "Hayır. Veriler PhysioNet üzerinden açık erişimle yayımlanmış ve anonimleştirilmiştir; kişisel veri işleme söz konusu değildir."),
+     "Kullandığımız veri açık erişimli ve kimliksizleştirilmiş; hiçbir hastadan veri toplamadık. Gerçek hastayla kullanılsa sağlık verisi özel nitelikli kişisel veri olur (KVKK m. 6): işleme şartı, aydınlatma, şifreleme ve erişim kaydı gerekir. Prototipte bunlar yok."),
+    ("Derin öğrenme neden geçemedi, fark anlamlı mı?",
+     f"10 hasta derin öğrenme için küçük. Epok düzeyinde SVM'nin AUC'si anlamlı biçimde yüksek (DeLong). Hasta bazında genel fark var (Friedman p {V['dl']['fr_p']}) ama SVM–CNN ikili farkları anlamlı değil. Bağımsız birim hasta olduğu için ikincisine daha çok güveniyoruz."),
+    ("Doğruluk (accuracy) %90'ın üzerinde, bu iyi değil mi?",
+     "Yanıltıcı. Epokların %2,4'ü nöbet; hep 'nöbet yok' diyen bir model %97,6 doğruluk alır ama hiçbir nöbeti yakalamaz. Bu yüzden recall, precision, F1 ve AUC'ye bakıyoruz."),
     ("Bu sistem hastanede nasıl kullanılabilir?",
      "Tanı koyan değil, uzun EEG kayıtlarında nöbet olmayan bölümleri eleyen ve şüpheli bölümleri önceliklendiren bir karar destek modülü olarak; "
      "HL7/FHIR ile hastane bilgi sistemine entegre edilip son kararı nörolog verir."),

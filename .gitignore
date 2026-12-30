@@ -8,3 +8,5 @@ node_modules/
 epilepsi_veri/
 onbellek/
 *.edf
+onbellek_son_deneme/
+.ipynb_checkpoints/

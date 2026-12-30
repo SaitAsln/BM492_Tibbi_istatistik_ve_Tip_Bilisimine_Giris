@@ -1,7 +1,7 @@
 ﻿group1,group2,meandiff,p-adj,lower,upper,reject
-iktal,interiktal,-0.497,0.0,-0.5252,-0.4688,True
-iktal,postiktal,-0.4271,0.0,-0.4588,-0.3953,True
-iktal,preiktal,-0.4319,0.0,-0.4636,-0.4001,True
-interiktal,postiktal,0.07,0.0,0.0534,0.0865,True
-interiktal,preiktal,0.0651,0.0,0.0486,0.0817,True
-postiktal,preiktal,-0.0048,0.9431,-0.0268,0.0172,False
+iktal,interiktal,-0.3986,0.0,-0.4192,-0.3779,True
+iktal,postiktal,-0.3933,0.0,-0.416,-0.3706,True
+iktal,preiktal,-0.3892,0.0,-0.4119,-0.3665,True
+interiktal,postiktal,0.0053,0.5967,-0.0057,0.0163,False
+interiktal,preiktal,0.0094,0.1259,-0.0016,0.0203,False
+postiktal,preiktal,0.004,0.8914,-0.0105,0.0185,False
