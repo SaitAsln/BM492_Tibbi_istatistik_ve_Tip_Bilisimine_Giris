@@ -1,0 +1,15 @@
+numpy
+scipy
+pandas
+matplotlib
+mne
+statsmodels
+scikit-learn
+torch
+opencv-python
+fastapi
+uvicorn
+python-docx
+pywin32; sys_platform == "win32"
+pillow
+websockets
