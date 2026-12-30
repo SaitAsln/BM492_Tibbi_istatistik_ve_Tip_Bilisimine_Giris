@@ -1,0 +1,41 @@
+
+
+
+
+# Veri ve Ön İşleme Notları
+
+Hazırlayan: Muhammet Sait Aslan
+
+## Veri nereden geldi?
+CHB-MIT Scalp EEG veri tabanını kullandık. Boston Çocuk Hastanesi ile MIT'nin
+PhysioNet üzerinden herkese açık paylaştığı, kimlik bilgileri çıkarılmış EEG kayıtlarıdır.
+
+| Özellik | Değer |
+|---|---|
+| Hasta | 10 (8 kız, 2 erkek), 3,5–18 yaş |
+| Kayıt | 52 dosya, 49,9 saat |
+| Nöbet | 55 |
+| Kanal / örnekleme | 18 kanal, saniyede 256 ölçüm |
+
+En az 3 nöbeti olan hastaları seçtik ve yalnızca nöbet içeren kayıtları aldık.
+
+## Ön işleme adımları
+1. **Kanal seçimi:** Her kayıttan aynı 18 kanal alındı.
+2. **Filtreleme:** 0,5–40 Hz dışındaki sinyal süzüldü. Böylece yavaş kaymalar ve
+   elektrik şebekesinin gürültüsü azaldı.
+3. **Epoklara bölme:** Kayıtlar 4 saniyelik parçalara (epok) ayrıldı.
+4. **Kalite kontrolü:** Bozuk 1 epok ile nöbetin başlangıç veya bitiş anına denk gelen
+   87 epok çıkarıldı.
+5. **Etiketleme:** Uzmanın işaretine göre her epok nöbet veya nöbet dışı olarak ayrıldı.
+
+Sonuçta 44.822 epok kaldı; 1.058'i nöbet (%2,36).
+
+## Çıkarılan özellikler
+Her epoktan 12 sayı hesaplandı: güç, çizgi uzunluğu, 5 frekans bandının payı,
+spektral entropi, 2 Hjorth ölçüsü, basıklık ve çarpıklık.
+
+## Dikkat edilmesi gereken
+Yalnızca nöbetli kayıtları seçtiğimiz için nöbet oranı (%2,36), gerçekteki orandan
+(%0,36) yaklaşık 6,5 kat yüksek. Sonuçlar yorumlanırken bu unutulmamalı.
+
+İlgili kod: `kod/01_oznitelik_cikarimi.py`
