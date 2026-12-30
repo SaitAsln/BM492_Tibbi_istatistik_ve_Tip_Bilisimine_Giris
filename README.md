@@ -2,8 +2,13 @@
 
 BM 492 Tıbbi İstatistik ve Tıp Bilişimine Giriş – Dönem Projesi (Düzce Üniversitesi, Bilgisayar Mühendisliği)
 
-**Grup:** Muhammet Sait ASLAN · Muhammed İsa ERKAN · Furkan ALABAŞ
+**Grup:** Muhammet Sait ASLAN · Muhammed İsa ERKAN · Furkan ALABAŞ  
 **Ders sorumlusu:** Dr. Öğr. Üyesi Tuba KARAGÜL YILDIZ
+
+<p align="center">
+  <img src="sekiller/sekil_web_panel.png" alt="Canlı eğitim paneli" width="850"><br>
+  <em>Canlı eğitim paneli: model, hiç görmediği bir hastada (chb01) test ediliyor. Bu hasta kolay bir örnektir; genel başarı sonuç tablosundadır.</em>
+</p>
 
 Otomatik nöbet tespiti bir **tanı testi** olarak ele alınmış; uzmanın nöbet işareti altın standart kabul edilmiştir.
 Kullanılan yöntemler:
@@ -20,6 +25,29 @@ Ham veri (~2,1 GB) depoya **dahil değildir**. Aynı klasör yapısıyla indiril
 ```
 set EPI_VERI=C:\yol\epilepsi_veri      # chbXX\chbXX-summary.txt, chbXX\*.edf, SUBJECT-INFO
 ```
+
+<p align="center">
+  <img src="sekiller/sekil_eeg_ornek.png" alt="Örnek EEG kaydı" width="700"><br>
+  <em>Gerçek bir kayıttan örnek: üstte nöbet başlangıcı, altta bir saat boyunca sinyal gücü. Turuncu alan nöbettir.</em>
+</p>
+
+## Nasıl çalışıyor?
+<p align="center">
+  <img src="sekiller/sekil_akis.png" alt="İş akışı" width="850"><br>
+  <em>Verinin alınmasından sonuçların değerlendirilmesine kadar on adım.</em>
+</p>
+
+Derin öğrenme için her EEG parçası bir zaman-frekans görüntüsüne çevrilir:
+
+<p align="center">
+  <img src="sekiller/sekil_goruntu_isleme.png" alt="Görüntü işleme adımları" width="850"><br>
+  <em>Üst sıra nöbet dışı, alt sıra nöbet: ham sinyal, spektrogram, hastaya göre normalize görüntü ve eğitimde kullanılan veri artırma.</em>
+</p>
+
+<p align="center">
+  <img src="sekiller/sekil_derin_mimari.png" alt="Derin öğrenme mimarisi" width="800"><br>
+  <em>Derin öğrenme modelinin yapısı.</em>
+</p>
 
 ## Etik ve veri
 Yalnızca açık erişimli, kimliksizleştirilmiş veri kullanıldı. Sistem bir tanı aracı değil, karar destek prototipidir.
@@ -63,9 +91,27 @@ Belgeler: `07` (sayılar) → `05` (rapor) · `08` (sunum, Node.js `pptxgenjs`) 
 | Tek eşik (log güç) – normalize | 0,914 | 45/55 | 259 |
 | 2D-CNN (spektrogram) | 0,890 | 45/55 | 225 |
 
+<p align="center">
+  <img src="sekiller/sekil_derin_roc.png" alt="ROC eğrileri" width="520"><br>
+  <em>Görülmemiş hastalarda ROC eğrileri. Eğri sol üst köşeye ne kadar yakınsa yöntem o kadar iyidir.</em>
+</p>
+
 - Hasta bazında yöntemler arasında anlamlı fark var: Friedman χ²(7) = 18,37, p = 0,010.
 - Ancak derin modellerle en iyi klasik model arasındaki ikili farklar, Holm düzeltmesinden sonra anlamlı değil (Wilcoxon).
 - 2D-CNN en az yanlış alarmı veriyor.
 - En zor hasta chb14: tek güç eşiği tersine çalışıyor (AUC 0,08). 2D-CNN 0,67'ye, normalize SVM 0,90'a ulaşıyor.
 
-Paneli açmak için `PANELI_BASLAT.bat` dosyasına çift tıklayın.
+<p align="center">
+  <img src="sekiller/sekil_hasta_auc.png" alt="Hasta bazında AUC" width="850"><br>
+  <em>Yöntemlerin her hastadaki başarısı. Hastaların çoğunda yöntemler yakın, zor hastalarda ayrışıyor.</em>
+</p>
+
+Yöntemlerin kısa açıklaması: [modeller.md](modeller.md)
+
+## Canlı panel
+`PANELI_BASLAT.bat` dosyasına çift tıklayın. Model ve test hastası seçilip eğitim başlatılır; eğitim bitince zaman çizelgesi, alarmlar ve modelin baktığı bölgeler (Grad-CAM) gösterilir.
+
+<p align="center">
+  <img src="sekiller/sekil_web_panel_sonuc.png" alt="Panelde sonuç ekranı" width="850"><br>
+  <em>Eğitim sonrası: turuncu alan uzmanın işaretlediği nöbet, üçgenler modelin alarmları.</em>
+</p>
